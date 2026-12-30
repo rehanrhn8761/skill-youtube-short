@@ -121,7 +121,7 @@ test("uses frame timestamps without rounding shot boundaries", () => {
 });
 
 test("rejects frames in gaps between shots", () => {
-  const episode = makeEpisode();
+  const episode = makeEpisode({ camera: [keyframe(0, 0)] });
   episode.shots.push({
     id: "shot-02",
     startMs: 500,
