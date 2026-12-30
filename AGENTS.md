@@ -64,5 +64,5 @@ The environment layout is currently data only. It is not yet Three.js geometry o
 - Do not rename this repository.
 - Do not add Claude API, AI video generation, diffusion models, or cloud GPU requirements without a demonstrated need and explicit approval.
 - Do not introduce manual editing steps for the project owner.
-- Do not create a Claude Agent Skill or `SKILL.md` unless the owner explicitly changes the earlier instruction against it.
+- The owner has now explicitly requested a Claude-compatible project skill. Maintain `.claude/skills/animation-production/SKILL.md` as the operational procedure; do not create duplicate skills.
 - Do not treat a passing unit test or metadata probe as proof of visual quality.
