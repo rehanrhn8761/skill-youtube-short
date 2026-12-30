@@ -1,0 +1,26 @@
+name: Runtime check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/runtime-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check runtime tools
+        run: |
+          set -eu
+          node --version
+          npm --version
+          python3 --version
+          ffmpeg -version
+          ffprobe -version
