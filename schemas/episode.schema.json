@@ -82,6 +82,21 @@
       "items": {
         "$ref": "#/$defs/environmentObject"
       }
+    },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeOfDay"
+      ],
+      "properties": {
+        "timeOfDay": {
+          "enum": [
+            "day",
+            "golden-hour"
+          ]
+        }
+      }
     }
   },
   "$defs": {

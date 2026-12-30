@@ -73,3 +73,15 @@ test("all timeline event definitions use millisecond fields", () => {
     }
   }
 });
+
+test("world time-of-day settings are optional but constrained", () => {
+  const world = schema.properties.world as {
+    required?: string[];
+    properties?: { timeOfDay?: { enum?: string[] } };
+    additionalProperties?: boolean;
+  };
+  assert.ok(world);
+  assert.equal(world.additionalProperties, false);
+  assert.deepEqual(world.required, ["timeOfDay"]);
+  assert.deepEqual(world.properties?.timeOfDay?.enum, ["day", "golden-hour"]);
+});

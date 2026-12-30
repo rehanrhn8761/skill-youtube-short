@@ -56,13 +56,17 @@ jobs:
           mkdir -p dist/animation-production/src/episode
           mkdir -p dist/animation-production/src/camera
           mkdir -p dist/animation-production/src/core
+          mkdir -p dist/animation-production/src/environment
           cp src/episode/camera-adapter.ts src/episode/render-manifest.ts src/episode/validate.ts dist/animation-production/src/episode/
           cp src/camera/easing.ts dist/animation-production/src/camera/
           cp src/core/frame.ts dist/animation-production/src/core/
+          cp src/environment/build.ts src/environment/grade.ts src/environment/lights.ts src/environment/paint.ts src/environment/shade.ts src/environment/world.ts dist/animation-production/src/environment/
           test -s dist/animation-production/SKILL.md
           test -s dist/animation-production/scripts/render_episode_preview.ts
           test -s dist/animation-production/scripts/render_episode_preview.py
           test -s dist/animation-production/src/episode/render-manifest.ts
+          test -s dist/animation-production/src/environment/build.ts
+          test -s dist/animation-production/src/environment/paint.ts
           cd dist
           zip -r animation-production-skill.zip animation-production
           unzip -l animation-production-skill.zip

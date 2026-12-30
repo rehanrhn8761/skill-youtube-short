@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { ENVIRONMENT_GEOMETRY, resolveEnvironmentGeometry } from "../src/environment/build.ts";
+import type { EnvironmentObjectKind } from "../src/environment/build.ts";
 import { createWorldConfig } from "../src/environment/world.ts";
 import { MATERIALS, materialVariation, seededUnit } from "../src/environment/paint.ts";
 import { desaturate, mixColor, skyGradientColor } from "../src/environment/shade.ts";
 import { createLightRig } from "../src/environment/lights.ts";
-import { buildEnvironment } from "../src/environment/build.ts";
 import { DAY_GRADE, GOLDEN_HOUR_GRADE } from "../src/environment/grade.ts";
 
 test("world presets preserve specified day and golden-hour values", () => {
@@ -40,34 +41,21 @@ test("sun direction is derived from world sun angles", () => {
   assert.equal(rig.keyColor, "#FFB36B");
 });
 
-test("environment layout contains only objects required by the story", () => {
-  const layout = buildEnvironment({
-    seed: "canal-story",
-    requiredObjects: ["building", "cobblestone-road", "water"],
-  });
-  assert.deepEqual(layout.objects.map((item) => item.kind), [
-    "building", "cobblestone-road", "water",
-  ]);
-  assert.equal(layout.objects[2].material, "water");
-  assert.deepEqual(layout.objects[0].position, [-5, 3.5, -8]);
-  assert.deepEqual(layout.objects[1].position, [0, 0, 0]);
-  assert.deepEqual(layout.objects[2].position, [0, 0.025, -15]);
-
-  const reordered = buildEnvironment({
-    seed: "canal-story",
-    requiredObjects: ["water", "building", "cobblestone-road"],
-  });
-  const positionsByKind = (objects: typeof layout.objects) =>
-    Object.fromEntries(objects.map((item) => [item.kind, item.position]));
-  assert.deepEqual(positionsByKind(reordered.objects), positionsByKind(layout.objects));
-  assert.throws(() => buildEnvironment({ seed: "", requiredObjects: [] }), RangeError);
-  assert.throws(() => buildEnvironment({
-    seed: "duplicate",
-    requiredObjects: ["barrel", "barrel"],
-  }), RangeError);
+test("every supported environment kind resolves to renderer geometry", () => {
+  const supportedKinds: EnvironmentObjectKind[] = [
+    "building", "cobblestone-road", "barrel", "crate", "wagon", "trough",
+    "hitching-rail", "water-tower", "lamp", "well", "telegraph-pole",
+    "fence", "wooden-deck", "grass", "stone-wall", "brick-facade",
+    "roof", "wooden-structure", "water",
+  ];
+  assert.deepEqual(Object.keys(ENVIRONMENT_GEOMETRY).sort(), [...supportedKinds].sort());
+  for (const kind of supportedKinds) {
+    assert.equal(typeof resolveEnvironmentGeometry(kind), "string");
+  }
+  assert.equal(resolveEnvironmentGeometry("story-specific-unlisted-object"), "box");
 });
 
-test("grade targets are explicit", () => {
+test("grade presets remain explicit for render compilation", () => {
   assert.equal(DAY_GRADE.saturation, 1.08);
   assert.equal(GOLDEN_HOUR_GRADE.toneMapping, "neutral");
 });

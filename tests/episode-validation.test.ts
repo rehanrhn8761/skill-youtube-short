@@ -149,3 +149,20 @@ test("rejects unknown fields and non-positive environment dimensions", () => {
   assert.ok(issues.some((issue) => issue.path === "$"));
   assert.ok(issues.some((issue) => issue.path.endsWith(".size")));
 });
+
+
+test("accepts day and golden-hour world settings and rejects unknown presets", () => {
+  const episode = validEpisode() as ReturnType<typeof validEpisode> & { world?: unknown };
+  episode.world = { timeOfDay: "golden-hour" };
+  assert.equal(validateEpisode(episode).valid, true);
+
+  episode.world = { timeOfDay: "night" };
+  assert.ok(validateEpisode(episode).issues.some(
+    (issue) => issue.path === "$.world.timeOfDay",
+  ));
+
+  episode.world = { timeOfDay: "day", mood: "untracked" };
+  assert.ok(validateEpisode(episode).issues.some(
+    (issue) => issue.path === "$.world",
+  ));
+});

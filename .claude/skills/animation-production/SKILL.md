@@ -33,7 +33,7 @@ Research factual claims and retain their sources with the episode. Indonesian is
 - Inspect camera poses: `npm run episode:camera -- episode.json`
 - Render a visual preview: `npm run episode:preview -- episode.json output/preview.mp4`
 
-The preview command validates episode data, evaluates camera poses through the TypeScript adapter, builds the scene from `environmentObjects`, renders frames in Blender, encodes H.264 with FFmpeg, and checks the MP4 metadata and decode. Preview resolution can be reduced with a final scale argument between 0 and 1.
+The preview command validates the episode, compiles camera poses and scene settings in TypeScript, then renders the episode's environment objects in Blender and encodes an H.264 MP4 with FFmpeg. Object kinds resolve through the environment geometry catalog. Material families, seeded color variation, day/golden-hour world settings, key-light direction, and grade saturation come from the shared TypeScript environment modules. Preview scale can be reduced with a final argument between 0 and 1.
 
 The current preview renderer supports episode environment objects and camera motion. It does not yet render characters, narration, music, sound effects, or captions. It is not a finished episode pipeline.
 

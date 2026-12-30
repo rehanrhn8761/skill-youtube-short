@@ -18,6 +18,7 @@ This file contains the project's production decisions and acceptance criteria. T
 - Integrate illustrated 2D characters into a dimensional, stylized 3D environment. Select cutout, layered 2D rig, or 3D elements according to the required movement, camera angle, and interaction.
 - Use clear silhouettes, controlled color, intentional lighting, depth, contact shadows, and mobile-readable details.
 - Build the environment from the episode's actual setting. Do not reuse a reference video's location, set layout, or props by default.
+- World time-of-day is part of episode data; the render pipeline derives palette, key-light direction, and grade from the selected preset.
 - Use procedural detail only when it improves the shot. Prefer stable, reusable assets over rebuilding assets every frame.
 
 ## Camera and animation

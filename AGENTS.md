@@ -18,13 +18,13 @@ Build one Claude-compatible Agent Skill backed by a repeatable animation product
 - `schemas/`: machine-readable episode contract.
 - `src/episode/`: episode validation, camera compilation, and render manifest.
 - `src/camera/`: camera types and deterministic interpolation.
-- `src/environment/`: procedural environment layout and visual data.
+- `src/environment/`: geometry catalog, material families, world presets, lighting, shading, and grade.
 - `src/story/`: story and shot structures.
 - `scripts/`: executable camera inspection and Blender preview commands.
 - `tests/`: unit, contract, and preview-manifest tests.
 - `.github/workflows/`: tests, Skill packaging, and Blender preview integration.
 
-The Blender preview currently renders episode environment objects and evaluated camera motion. Character animation and audio/caption composition are not yet connected. Do not present a preview as a finished episode.
+The Blender preview renders geometry selected from episode environment objects. World settings, material variation, camera poses, and grading are compiled by TypeScript before Blender receives the render manifest. Character animation and audio/caption composition are not yet connected.
 
 ## Invariants
 
@@ -37,7 +37,7 @@ The Blender preview currently renders episode environment objects and evaluated 
 ## Verification
 
 - Run `npm test` for code and contract changes.
-- Run the relevant script or render test.
+- Run the relevant script or render check.
 - Inspect rendered output for visual changes.
 - Check CI for the exact commit.
 - Report actual changes, results, unverified behavior, and remaining work. Never invent test results or claim an uninspected MP4 is complete.

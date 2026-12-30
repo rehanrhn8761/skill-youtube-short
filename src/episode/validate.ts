@@ -47,13 +47,14 @@ function validateEpisode(input: unknown): EpisodeValidation {
     return { valid: false, issues: [{ path: "$", message: "must be an object" }] };
   }
 
-  const rootKeys = [
+  const requiredRootKeys = [
     "schemaVersion", "episodeId", "seed", "fps", "width", "height",
     "durationMs", "wordsFile", "shots", "environmentObjects",
     "characterCues", "audioCues", "captionCues",
   ];
-  if (!hasOnlyKeys(input, rootKeys)) add(issues, "$", "contains unsupported properties");
-  if (!hasKeys(input, rootKeys)) add(issues, "$", "is missing required properties");
+  const allowedRootKeys = [...requiredRootKeys, "world"];
+  if (!hasOnlyKeys(input, allowedRootKeys)) add(issues, "$", "contains unsupported properties");
+  if (!hasKeys(input, requiredRootKeys)) add(issues, "$", "is missing required properties");
   if (input.schemaVersion !== "1.0.0") add(issues, "$.schemaVersion", "must be 1.0.0");
   if (!isString(input.episodeId)) add(issues, "$.episodeId", "must be a non-empty string");
   if (!isString(input.seed)) add(issues, "$.seed", "must be a non-empty string");
@@ -67,6 +68,19 @@ function validateEpisode(input: unknown): EpisodeValidation {
     add(issues, "$.durationMs", "must be a positive integer");
   }
   if (input.wordsFile !== "words.json") add(issues, "$.wordsFile", "must reference words.json");
+
+  if (input.world !== undefined) {
+    if (!isObject(input.world)) {
+      add(issues, "$.world", "must be an object");
+    } else {
+      if (!hasKeys(input.world, ["timeOfDay"]) || !hasOnlyKeys(input.world, ["timeOfDay"])) {
+        add(issues, "$.world", "must contain only timeOfDay");
+      }
+      if (!["day", "golden-hour"].includes(String(input.world.timeOfDay))) {
+        add(issues, "$.world.timeOfDay", "must be day or golden-hour");
+      }
+    }
+  }
 
   const duration = isInteger(input.durationMs) && input.durationMs > 0 ? input.durationMs : 0;
   const arrays = ["shots", "environmentObjects", "characterCues", "audioCues", "captionCues"] as const;
