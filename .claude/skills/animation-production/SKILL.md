@@ -5,16 +5,35 @@ description: Create story-driven animation episodes and maintain this repository
 
 # Animation production
 
-This skill is the primary operating entry point for AI agents working on this repository. It defines how to understand, plan, implement, and verify work; it is not a replacement for the owner's full production brief.
+This is the single operating Skill for the repository. Apply it to every relevant episode, creative, production, and implementation request. The owner should not need to repeat the original prompt or long-form explanations in each conversation.
 
-Authority and consistency:
-- The owner's latest explicit prompt and clarifications define the intended product. Earlier examples are reference values unless explicitly made mandatory.
-- This skill defines the agent workflow and production behavior.
-- `AGENTS.md` and `CLAUDE.md` define repository-wide working rules and must agree with this skill.
+## Authority and persistent context
+
+- The owner's latest explicit prompt and clarifications define the intended product. Newer clarifications refine or replace older conflicting details.
+- The original MASTER_PROMPT v2.0 and the consolidated [production requirements](references/production-requirements.md) preserve the project direction across sessions. Read the production requirements before planning an episode or changing production behavior; do not rely on a short conversation excerpt when the full reference is available.
+- The owner's intent takes priority over technical convenience. The agent decides unspecified technical details, but must not silently change the intended result.
+- Numeric values described as examples, starting points, or references are adjustable. Do not turn them into hard limits without an explicit requirement or measured reason.
+- This Skill defines the agent workflow. `AGENTS.md` and `CLAUDE.md` define repository-wide working rules and must agree with it.
 - `schemas/episode.schema.json` is the machine-readable episode data contract; `src/episode/validate.ts` must enforce the same contract.
-- [Production requirements](references/production-requirements.md) is a technical reference for implementation details, not an independent source of product decisions. If it contains an older value or assumption, follow the latest owner clarification and update the reference before relying on it.
+- The production requirements file is a consolidated technical reference, not an independent source of product decisions. If it conflicts with the latest owner clarification, resolve the conflict and update the reference before relying on it.
 
-Do not leave duplicate rules with different meanings. When changing a contract, update its schema, validator, tests, packaging, and relevant instructions together.
+Do not ask the owner to repeat requirements already present in the prompt, this Skill, or its references. Ask only when a genuinely essential decision cannot be resolved from that context. Do not leave duplicate rules with different meanings. When changing a contract, update its schema, validator, tests, packaging, and relevant instructions together.
+
+## How the Skill operates
+
+A Skill is the agent's reusable procedure and domain context; it is not the renderer and does not execute by itself. The compatible agent must be able to access the Skill files and the tools or runtime required by the requested work.
+
+For each request:
+
+1. Load this Skill and the relevant production requirements.
+2. Identify the requested outcome and the current working mode. Inspect which repository, filesystem, shell, Blender, FFmpeg, network, and file-generation capabilities are actually available; never assume access.
+3. Reuse the owner's persistent requirements and the live repository state. Resolve conflicts using the authority order above.
+4. Choose the smallest complete next action. Separate creative decisions, structured production data, executable pipeline stages, and verification.
+5. Execute only with available tools. If a required capability is absent, produce the useful deliverable that can be completed and state exactly which execution stage remains unavailable.
+6. Verify outputs at the level claimed. Planning data is not a render; a smoke preview is not an episode; a successful encode is not proof of visual or audio quality.
+7. Report completed work, evidence, remaining gaps, and the next bounded action. Never imply background work continues after the session ends.
+
+The intended production path is: owner request → researched episode plan → narration and shot design → validated episode/timing data → procedural 2D/3D scene construction → deterministic animation and camera → narration/music/SFX/captions → render and mux → technical, visual, and audio QA → final playable MP4 with a report. The path is a target workflow; stages become available only when their implementation and runtime are present and tested.
 
 ## 1. Choose the available working mode
 
