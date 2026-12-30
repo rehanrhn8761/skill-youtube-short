@@ -16,12 +16,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check system resources
+        run: |
+          set -eu
+          uname -a
+          nproc
+          free -h
+          df -h .
+
       - name: Install FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Check runtime tools
+      - name: Check runtime and rendering tools
         run: |
           set -eu
           node --version
@@ -29,3 +37,19 @@ jobs:
           python3 --version
           ffmpeg -version
           ffprobe -version
+          ffmpeg -hide_banner -encoders | grep -E 'libx264|aac'
+          if command -v blender >/dev/null 2>&1; then
+            blender --version
+          else
+            echo "BLENDER_NOT_INSTALLED"
+            apt-cache policy blender | head -n 8
+          fi
+
+      - name: Check Python imaging and audio modules
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          modules = ["PIL", "numpy", "scipy", "moviepy", "requests"]
+          for name in modules:
+              print(f"{name}: {'available' if importlib.util.find_spec(name) else 'missing'}")
+          PY
