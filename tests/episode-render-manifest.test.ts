@@ -37,6 +37,7 @@ test("render manifest is a detached immutable snapshot", () => {
 test("rejects an episode with an uncovered render frame", () => {
   const episode = JSON.parse(JSON.stringify(fixture));
   episode.shots[0].durationMs = 500;
+  episode.shots[0].camera[1].offsetMs = 500;
 
   assert.throws(
     () => compileEpisodeRenderManifest(episode),
