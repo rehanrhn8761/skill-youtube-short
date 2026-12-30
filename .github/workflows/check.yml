@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - ".github/workflows/runtime-check.yml"
+      - ".github/workflows/check.yml"
 
 permissions:
   contents: read
