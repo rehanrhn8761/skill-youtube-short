@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rehanrhn8761/skill-youtube-short/blob/main/schemas/episode.schema.json",
+  "title": "Animation episode production contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "seed",
+    "fps",
+    "width",
+    "height",
+    "durationMs",
+    "wordsFile",
+    "shots",
+    "characterCues",
+    "audioCues",
+    "captionCues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "episodeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fps": {
+      "type": "integer",
+      "enum": [
+        24,
+        30,
+        60
+      ]
+    },
+    "width": {
+      "const": 1080
+    },
+    "height": {
+      "const": 1920
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "wordsFile": {
+      "const": "words.json"
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/shot"
+      }
+    },
+    "characterCues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/characterCue"
+      }
+    },
+    "audioCues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/audioCue"
+      }
+    },
+    "captionCues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/captionCue"
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "cameraKeyframe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offsetMs",
+        "position",
+        "lookAt",
+        "fovDeg",
+        "rollDeg"
+      ],
+      "properties": {
+        "offsetMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "lookAt": {
+          "$ref": "#/$defs/vec3"
+        },
+        "fovDeg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 180
+        },
+        "rollDeg": {
+          "type": "number"
+        }
+      }
+    },
+    "shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "startMs",
+        "durationMs",
+        "transition",
+        "camera"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "startMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "transition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "durationMs"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "cut",
+                "crossfade",
+                "zoom-match",
+                "punch",
+                "flash",
+                "blur",
+                "whip"
+              ]
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "camera": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/cameraKeyframe"
+          }
+        }
+      }
+    },
+    "characterCue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "atMs",
+        "characterId",
+        "pose",
+        "expression",
+        "position"
+      ],
+      "properties": {
+        "atMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "characterId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expression": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "yawDeg": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "audioCue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "startMs",
+        "endMs",
+        "asset"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "narration",
+            "music",
+            "sfx"
+          ]
+        },
+        "startMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "asset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gainDb": {
+          "type": "number"
+        },
+        "duckMusic": {
+          "type": "boolean"
+        }
+      }
+    },
+    "captionCue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "startMs",
+        "endMs",
+        "text",
+        "wordStartIndex",
+        "wordEndIndex"
+      ],
+      "properties": {
+        "startMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "wordStartIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wordEndIndex": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

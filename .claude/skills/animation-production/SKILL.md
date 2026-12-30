@@ -41,6 +41,8 @@ Prepare these production inputs as applicable:
 6. Caption text and word timing derived from the actual narration/audio.
 7. Structured episode data that the renderer can consume.
 
+Use `schemas/episode.schema.json` as the shared production-data contract. Episode timing uses milliseconds; `words.json` is the canonical word-timing source and must be derived from or checked against the actual narration audio. Camera evaluation may convert validated millisecond timing to integer frames using the episode FPS. Specialist stages must validate their JSON output against the contract before passing it downstream.
+
 The story decides the locations, architecture, props, characters, weather, time of day, and events. The supplied town image defines visual language only; it does not require every episode to contain its canal, wagon, barrels, or exact street layout.
 
 A production brief, storyboard, JSON file, or still image is not a finished animation. A finished episode requires a rendered MP4 and technical plus visual/audio checks.
