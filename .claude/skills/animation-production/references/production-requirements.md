@@ -255,7 +255,7 @@ Delivery targets:
 - 1080 × 1920.
 - 9:16.
 - 30 or 60 FPS, selected for the episode and supported by the renderer.
-- Episode duration selected from story and narration; the latest working reference is about 30–50 seconds, not a hard limit.
+- Use 45–60 seconds as the initial planning target from the owner's original brief, not a hard limit. Let the story, narration, pacing, platform constraints, and measured render capability determine the final duration; do not pad a story to meet the target.
 - MP4, H.264.
 - AAC, 48 kHz where supported.
 - Loudness starting point near -14 LUFS, measured and adjusted for the actual mix and platform requirements.
