@@ -144,7 +144,7 @@ def build_scene():
                 point.interpolation = "BEZIER"
 
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
     scene.render.resolution_x = 360
     scene.render.resolution_y = 640
     scene.render.resolution_percentage = 100
