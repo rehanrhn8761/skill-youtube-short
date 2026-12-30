@@ -5,6 +5,9 @@ on:
   push:
     paths:
       - ".github/workflows/check.yml"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - ".claude/**"
       - "package.json"
       - "src/**"
       - "tests/**"
@@ -20,8 +23,31 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run deterministic core tests
+      - name: Run deterministic core and skill tests
         run: npm test
+
+  package-claude-skill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package the Claude Free-compatible skill
+        run: |
+          set -eu
+          mkdir -p dist/animation-production
+          cp .claude/skills/animation-production/SKILL.md dist/animation-production/
+          cp -R .claude/skills/animation-production/references dist/animation-production/
+          test -s dist/animation-production/SKILL.md
+          test -s dist/animation-production/references/production-requirements.md
+          cd dist
+          zip -r animation-production-skill.zip animation-production
+          unzip -l animation-production-skill.zip
+      - name: Upload skill package
+        uses: actions/upload-artifact@v4
+        with:
+          name: animation-production-skill
+          path: dist/animation-production-skill.zip
+          if-no-files-found: error
+          retention-days: 14
 
   blender-render:
     if: github.event_name == 'workflow_dispatch'
