@@ -57,7 +57,9 @@ function validateEpisode(input: unknown): EpisodeValidation {
   if (input.schemaVersion !== "1.0.0") add(issues, "$.schemaVersion", "must be 1.0.0");
   if (!isString(input.episodeId)) add(issues, "$.episodeId", "must be a non-empty string");
   if (!isString(input.seed)) add(issues, "$.seed", "must be a non-empty string");
-  if (![24, 30, 60].includes(Number(input.fps))) add(issues, "$.fps", "must be 24, 30, or 60");
+  if (!isInteger(input.fps) || ![24, 30, 60].includes(input.fps)) {
+    add(issues, "$.fps", "must be the integer 24, 30, or 60");
+  }
   if (input.width !== 1080 || input.height !== 1920) {
     add(issues, "$", "output dimensions must be 1080x1920 portrait");
   }

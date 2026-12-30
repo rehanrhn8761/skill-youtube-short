@@ -1,6 +1,6 @@
 # Production requirements
 
-This file preserves the owner's technical production brief as implementation and QA requirements. Values are initial targets. Keep them configurable where appropriate, then validate against actual renders. Do not claim compliance until tests and visual inspection support it.
+This file is a technical reference for implementation and QA. It does not override the owner's latest prompt or clarifications, and it must not create a second source of product requirements. Values below are historical starting points, not fixed acceptance criteria. Adapt or replace them for the story, mobile readability, platform constraints, and measured pipeline capability. When a value conflicts with the latest owner clarification, update this file before implementation. Do not claim compliance until tests and actual output inspection support it.
 
 ## 1. Story and visual direction
 
@@ -243,11 +243,11 @@ Frame number is the only animation clock for camera, character transforms, expre
 Delivery targets:
 - 1080 × 1920.
 - 9:16.
-- 30 FPS.
-- 55–70 seconds.
+- 30 or 60 FPS, selected for the episode and supported by the renderer.
+- Episode duration selected from story and narration; the latest working reference is about 30–50 seconds, not a hard limit.
 - MP4, H.264.
-- AAC, 48 kHz.
-- Loudness target near -15 LUFS.
+- AAC, 48 kHz where supported.
+- Loudness starting point near -14 LUFS, measured and adjusted for the actual mix and platform requirements.
 
 Every shot integrates environment, character, camera, lighting, visual effects, audio, and captions.
 

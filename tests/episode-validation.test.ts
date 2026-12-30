@@ -61,6 +61,12 @@ test("accepts a complete episode with millisecond timeline data", () => {
   assert.deepEqual(result.issues, []);
 });
 
+test("rejects non-integer frame rates instead of coercing strings", () => {
+  const episode = validEpisode();
+  (episode as { fps: unknown }).fps = "30";
+  assert.ok(validateEpisode(episode).issues.some((issue) => issue.path === "$.fps"));
+});
+
 test("rejects non-object and missing required episode data", () => {
   assert.equal(validateEpisode(null).valid, false);
   const episode = validEpisode();

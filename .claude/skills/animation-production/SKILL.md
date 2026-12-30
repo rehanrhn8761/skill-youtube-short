@@ -5,9 +5,16 @@ description: Create story-driven animation episodes and maintain this repository
 
 # Animation production
 
-This skill supports both Claude chat (including Free) and repository implementation. It is an operating procedure, not a copy of the owner's prompt.
+This skill is the primary operating entry point for AI agents working on this repository. It defines how to understand, plan, implement, and verify work; it is not a replacement for the owner's full production brief.
 
-Read [production requirements](references/production-requirements.md) before changing production code or making decisions about visual acceptance. Follow `AGENTS.md` and `CLAUDE.md` when working in the repository.
+Authority and consistency:
+- The owner's latest explicit prompt and clarifications define the intended product. Earlier examples are reference values unless explicitly made mandatory.
+- This skill defines the agent workflow and production behavior.
+- `AGENTS.md` and `CLAUDE.md` define repository-wide working rules and must agree with this skill.
+- `schemas/episode.schema.json` is the machine-readable episode data contract; `src/episode/validate.ts` must enforce the same contract.
+- [Production requirements](references/production-requirements.md) is a technical reference for implementation details, not an independent source of product decisions. If it contains an older value or assumption, follow the latest owner clarification and update the reference before relying on it.
+
+Do not leave duplicate rules with different meanings. When changing a contract, update its schema, validator, tests, packaging, and relevant instructions together.
 
 ## 1. Choose the available working mode
 
@@ -90,8 +97,9 @@ Keep world configuration, geometry, materials, shading, lighting, and final grad
 
 - Integrate narration, licensed music, sound effects, and captions as separate, testable stages.
 - Keep provider credentials in GitHub Secrets, never in code or logs.
-- Target vertical 1080x1920, 9:16, 30 FPS, 55–70 seconds, MP4/H.264, AAC 48 kHz, and approximately -15 LUFS.
-- Treat these as delivery targets, not proof. Use FFprobe and loudness analysis, then inspect actual video and audio.
+- Primary delivery is vertical 1080x1920, 9:16, MP4/H.264, with AAC audio at 48 kHz where supported.
+- Select 30 or 60 FPS based on motion requirements and measured pipeline capability. Select episode duration from the story, narration, and pacing; the latest working reference is about 30–50 seconds, not a mandatory limit.
+- Loudness, true peak, music level, SFX level, and silence thresholds are measured starting points, not universal constants. Use loudness analysis and listen to the actual mix before setting acceptance limits.
 - Captions must match spoken words and timing. Never guess word timings.
 - Do not claim audio synchronization until timing is generated from or checked against the actual narration.
 
