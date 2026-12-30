@@ -1,4 +1,4 @@
-name: Runtime check
+name: Runtime Check
 
 on:
   workflow_dispatch:
