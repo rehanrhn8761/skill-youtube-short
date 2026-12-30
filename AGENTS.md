@@ -23,7 +23,7 @@ Do not implement from assumptions or copy the full prompt into source comments o
 - `tests/`: automated tests for deterministic behavior and validation.
 - `.github/workflows/check.yml`: unit tests and a Blender/FFmpeg smoke test.
 
-The environment layout is currently data only. It is not yet Three.js geometry or a finished render. The Blender smoke test is only a runtime check, not the production renderer.
+The environment layout is currently data only. It is not yet Three.js geometry or a finished render. The Blender environment preview is an early integration test, not the finished production renderer. Its scene is a test fixture and must not become a mandatory episode template.
 
 ## Production rules
 
@@ -37,7 +37,10 @@ The environment layout is currently data only. It is not yet Three.js geometry o
 - Do not recreate textures or geometry on every frame; cache reusable assets.
 - Keep character feet grounded and use contact shadows to integrate 2D characters with the 3D world.
 - Treat supplied numeric visual values as starting targets. Verify them with rendered frames and measurements before calling them final.
-- Target output: vertical 9:16, 1080x1920, 30 FPS, 55-70 seconds, H.264 video, AAC 48 kHz, approximately -15 LUFS. Do not claim these targets are met until the output is probed and inspected.
+- Primary delivery is vertical 9:16 for YouTube Shorts, with mobile readability and Shorts UI safe areas prioritized.
+- Resolution, frame rate, duration, loudness, bitrate, caption timing, and visual-change intervals are configurable production targets, not fixed requirements. Choose them from story needs, narration timing, platform constraints, render performance, and measured output.
+- Keep `words.json` as the canonical word-level timing source when audio timing is implemented. Never fabricate timestamps.
+- Do not claim delivery targets are met until the MP4 is probed, decoded, and visually and audibly inspected.
 
 ## Change procedure
 
