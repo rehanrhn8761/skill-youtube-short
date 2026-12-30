@@ -1,5 +1,16 @@
 # Production requirements
 
+## Product intent and operating model
+
+- The target is one integrated Claude-compatible Agent Skill that guides a complete, repeatable YouTube Shorts animation production workflow in this repository. Do not split it into multiple independent Skills.
+- The owner works from Android and provides prompts, explanations, examples, and feedback. Do not require the owner to write code, manually animate, edit timelines, assemble audio/video, or prepare character/environment assets.
+- The Skill is the AI agent's reusable operating procedure; repository code and available runtime tools perform the actual production. Instructions alone do not create a video.
+- Prefer a local, open-source production pipeline using deterministic code and available compute. Do not require AI video generators, diffusion services, cloud GPUs, paid services, or additional external AI models without a demonstrated need and explicit approval.
+- The intended visual result is a consistent illustrated 2D character integrated into a dimensional, stylized 3D environment. Character identity remains consistent; each story determines its own locations, props, actions, and composition.
+- The complete target workflow covers research and fact-checking, story and narration, shot/camera design, procedural character and environment construction, deterministic animation, audio, captions, rendering, muxing, and automated plus human-inspectable QA.
+- The delivery goal is a real, playable vertical MP4. Episode data, scripts, still images, smoke previews, successful tests, and metadata probes are intermediate evidence, not substitutes for the final video.
+- The owner’s latest clarification takes priority. Numeric examples are starting points unless explicitly declared mandatory; adapt them to story needs, mobile readability, platform requirements, and measured technical capability.
+
 This file is a technical reference for implementation and QA. It does not override the owner's latest prompt or clarifications, and it must not create a second source of product requirements. Values below are historical starting points, not fixed acceptance criteria. Adapt or replace them for the story, mobile readability, platform constraints, and measured pipeline capability. When a value conflicts with the latest owner clarification, update this file before implementation. Do not claim compliance until tests and actual output inspection support it.
 
 ## 1. Story and visual direction
