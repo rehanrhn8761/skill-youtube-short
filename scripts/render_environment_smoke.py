@@ -138,10 +138,8 @@ def build_scene():
     camera.keyframe_insert(data_path="location", frame=1)
     camera.location.x = 0.12
     camera.keyframe_insert(data_path="location", frame=24)
-    if camera.animation_data and camera.animation_data.action:
-        for curve in camera.animation_data.action.fcurves:
-            for point in curve.keyframe_points:
-                point.interpolation = "BEZIER"
+    # Blender 5.x uses layered Actions; keyframes already default to BEZIER.
+    # Avoid legacy Action.fcurves access, which is unavailable on Blender 5.x.
 
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
