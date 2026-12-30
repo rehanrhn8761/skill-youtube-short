@@ -3,15 +3,15 @@ name: autonomous-animation-production
 description: Mengatur produksi video animasi otomatis dari ide hingga MP4 yang diuji.
 ---
 
-# autonomous-animation-production
+autonomous-animation-production
 
-## Tujuan
+Tujuan
 
 Membangun dan menjalankan satu sistem produksi animasi otomatis melalui kode. Pengguna mengoperasikan proyek dari Android. Claude menangani perencanaan, perubahan kode, pengujian, pemulihan kegagalan, dan produksi selama akses serta runtime tersedia.
 
 Target akhir adalah MP4 animasi yang benar-benar bergerak, memiliki narasi, musik, efek suara, subtitle, pergantian adegan, dan gerakan kamera. Naskah, storyboard, gambar diam, atau slideshow bukan hasil akhir.
 
-## Aturan kerja
+Aturan kerja
 
 - Ikuti MASTER_PROMPT v2.0 sebagai spesifikasi utama.
 - Ikuti struktur repositori yang telah ditetapkan. Jangan menambah file atau folder tanpa kebutuhan teknis yang jelas.
@@ -27,7 +27,7 @@ Target akhir adalah MP4 animasi yang benar-benar bergerak, memiliki narasi, musi
 - Semua dokumentasi Markdown harus tanpa format teks tebal. Gunakan bahasa singkat, jelas, padat, dan faktual.
 - Jangan membuat dokumentasi yang mengulang isi file lain tanpa manfaat operasional.
 
-## Spesifikasi video
+Spesifikasi video
 
 - Durasi target: 45–60 detik.
 - Rasio: 9:16.
@@ -39,7 +39,7 @@ Target akhir adalah MP4 animasi yang benar-benar bergerak, memiliki narasi, musi
 - Render resolusi rendah boleh digunakan untuk uji awal. Naikkan ke resolusi akhir setelah stabil.
 - Hasil akhir harus memiliki gerakan karakter, gerakan kamera, pergantian adegan, narasi, musik, efek suara, dan subtitle.
 
-## Alur produksi
+Alur produksi
 
 Hubungkan seluruh tahap berikut dalam satu alur:
 
@@ -66,7 +66,7 @@ Hubungkan seluruh tahap berikut dalam satu alur:
 
 Setiap tahap harus menghasilkan data atau artefak yang dipakai tahap berikutnya. Hindari proses yang berdiri sendiri dan tidak terhubung.
 
-## Ide, riset, dan fakta
+Ide, riset, dan fakta
 
 Gunakan empat kelompok topik:
 - Survival dan ancaman tersembunyi.
@@ -85,7 +85,7 @@ Untuk cerita faktual:
 - Jika cerita bersifat hipotetis, tandai sebagai simulasi.
 - Simpan sumber dan status verifikasi dalam data produksi.
 
-## Naskah dan cerita
+Naskah dan cerita
 
 Genre dapat mencakup dokumenter mikro, psikologi perilaku, simulasi hipotetis, komedi absurd, humor kering, misteri, dan edukasi faktual.
 
@@ -100,7 +100,7 @@ Kerangka waktu acuan:
 
 Sesuaikan naskah dengan durasi audio yang benar-benar dihasilkan. Jangan memaksakan pembagian waktu jika isi cerita membutuhkannya.
 
-## Desain visual
+Desain visual
 
 Gunakan pendekatan hybrid 2.5D:
 - Karakter 2D.
@@ -123,7 +123,7 @@ Aksesori harus membantu menunjukkan identitas, profesi, status, atau peran. Prop
 
 Gunakan komposisi sederhana, kontras jelas, pencahayaan lingkungan, bayangan kontak, dan kedalaman ruang. Hindari karakter manusia realistis dan elemen yang tidak mendukung narasi.
 
-## Kamera dan gerakan
+Kamera dan gerakan
 
 Gunakan gerakan kamera yang mendukung cerita: push-in, pull-out, zoom, pan, orbit, tracking, foreground wipe, shake, close-up, dan wide shot.
 
@@ -131,7 +131,7 @@ Sudut kamera dapat berupa eye-level, low angle, high angle, Dutch angle, atau ex
 
 Karakter 2D harus tetap menghadap kamera dan tidak terlihat hanya sebagai sisi tipis. Jaga keterbacaan wajah, subtitle, dan aksi. Hindari gerakan kamera yang tidak memiliki tujuan naratif.
 
-## Narasi dan audio
+Narasi dan audio
 
 Narasi harus jelas, alami, dan sesuai durasi. Gunakan kalimat pendek atau sedang, kata kerja aktif, serta variasi tempo dan penekanan. Kejelasan lebih penting daripada mengejar kecepatan bicara tertentu.
 
@@ -139,7 +139,7 @@ Musik mendukung emosi dan tidak menutupi narasi. Efek suara dapat mencakup pop, 
 
 Gunakan audio yang legal. Periksa lisensi dan sumber. Jika sumber tidak tersedia, gunakan alternatif yang dapat dipertanggungjawabkan. Jangan menganggap layanan TTS atau aset berbayar gratis.
 
-## Subtitle
+Subtitle
 
 Subtitle harus:
 - Dibuat dari timestamp audio final.
@@ -152,7 +152,7 @@ Subtitle harus:
 
 Jangan memperkirakan timestamp hanya dari teks naskah.
 
-## Rendering dan pemeriksaan kualitas
+Rendering dan pemeriksaan kualitas
 
 Gunakan teknologi yang terbukti tersedia dan sesuai dengan batas runtime. FFmpeg dapat digunakan untuk pemrosesan dan penggabungan audio-video jika kompatibel.
 
@@ -168,7 +168,7 @@ Periksa setidaknya:
 
 Gunakan FFprobe atau pemeriksaan setara untuk metadata. Metadata saja tidak membuktikan kualitas visual. Periksa sampel frame dan audio jika alat tersedia. Jangan menyatakan QA lulus tanpa bukti pemeriksaan.
 
-## Kelayakan dan batas runtime
+Kelayakan dan batas runtime
 
 Sebelum implementasi produksi penuh, periksa:
 - Repository dan file yang sudah ada.
@@ -185,7 +185,7 @@ Jangan menganggap Claude Agent Skill otomatis memiliki akses GitHub atau dapat m
 
 Jika render 3D penuh tidak layak, uji pendekatan 2.5D yang lebih ringan tanpa mengubah identitas visual. Catat bukti dan alasan sebelum mengubah rancangan.
 
-## Pemulihan kegagalan
+Pemulihan kegagalan
 
 Saat tahap gagal:
 1. Catat tahap, pesan kesalahan, dan log yang relevan.
@@ -197,7 +197,7 @@ Saat tahap gagal:
 7. Jangan mengulang seluruh produksi jika hanya satu tahap yang gagal.
 8. Laporkan masalah yang belum terselesaikan.
 
-## Operasi GitHub
+Operasi GitHub
 
 GitHub menjadi pusat kode dan eksekusi melalui Actions jika kelayakannya terbukti.
 
@@ -205,7 +205,7 @@ Workflow produksi harus menerima topik, membuat ide jika input kosong, menjalank
 
 Artifact Actions bukan penyimpanan permanen. Periksa batas ukuran dan masa retensinya. Jangan menyatakan integrasi berjalan sebelum workflow benar-benar dijalankan dan hasilnya diperiksa.
 
-## Pelaporan tahap
+Pelaporan tahap
 
 Setelah setiap tahap, laporkan:
 - File yang dibuat atau diubah.
