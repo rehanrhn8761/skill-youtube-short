@@ -11,7 +11,7 @@ Produksi YouTube Shorts animasi melalui kode. Pengguna memberi arahan melalui HP
 
 Skill ini adalah instruksi utama. Modul TypeScript dan Python adalah kode pendukung, bukan Skill terpisah.
 
-Jangan membuat aplikasi animasi, editor timeline, atau konsep studio. Jangan meminta pengguna menggambar, membuat aset, mengatur keyframe, atau mengedit video secara manual.
+Jangan membuat aplikasi animasi atau editor timeline terpisah. Jangan meminta pengguna menggambar, membuat aset, mengatur keyframe, atau mengedit video secara manual.
 
 ## Aturan kerja
 
