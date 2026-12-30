@@ -1,5 +1,18 @@
 # Production requirements
 
+## Contents
+
+- Product intent and operating model
+- Story and visual direction
+- Environment
+- Camera and shot system
+- Character system
+- Character/environment integration
+- Outline and post-processing
+- Determinism and frame timing
+- Audio, word timing, and production
+- Quality gates
+
 ## Product intent and operating model
 
 - The target is one integrated Claude-compatible Agent Skill that guides a complete, repeatable YouTube Shorts animation production workflow in this repository. Do not split it into multiple independent Skills.

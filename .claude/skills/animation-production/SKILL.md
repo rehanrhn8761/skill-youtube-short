@@ -1,6 +1,6 @@
 ---
 name: animation-production
-description: Create story-driven animation episodes and maintain this repository's 2.5D video production system. Use for story development, visual planning, characters, camera, deterministic animation, audio, captions, rendering, and quality checks.
+description: Creates story-driven 2.5D YouTube Shorts episodes and maintains this repository's animation production system. Applies when researching or scripting episodes, planning shots and visuals, designing characters or cameras, implementing deterministic animation, integrating narration, audio and captions, rendering, changing production code, or checking output quality.
 ---
 
 # Animation production
