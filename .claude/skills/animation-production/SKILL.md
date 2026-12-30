@@ -78,7 +78,7 @@ Keep world configuration, geometry, materials, shading, lighting, and final grad
 
 - Store shot timing and camera data with the story. Each shot owns its start frame, duration, cut/transition, position, look target, FOV, and roll.
 - Evaluate camera pose directly from the requested frame. Do not depend on previous frames, wall-clock time, or requestAnimationFrame.
-- Use smootherstep: 6t^5 - 15t^3 + 10t^3.
+- Use smootherstep: 6t^5 - 15t^4 + 10t^3.
 - Initial glide target: 18–40 frames. Hold creep: 0.15–0.35% per frame. Punch: about 0.6% per frame.
 - Avoid unexplained static holds and sudden position/FOV jumps.
 - Support motivated dolly, truck, pan, tilt, orbit, crane, push, pull, zoom, whip, and Dutch-angle moves as needed.
