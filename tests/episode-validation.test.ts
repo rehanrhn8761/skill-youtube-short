@@ -94,6 +94,26 @@ test("rejects camera keyframes outside their shot and invalid vectors", () => {
   assert.ok(issues.some((issue) => issue.path.endsWith(".position")));
 });
 
+test("rejects camera keyframes that are duplicated or out of order", () => {
+  const episode = validEpisode();
+  episode.shots[0].camera.push({
+    offsetMs: 2000,
+    position: [1, -6, 3],
+    lookAt: [0, 0, 1],
+    fovDeg: 45,
+    rollDeg: 0,
+  });
+  episode.shots[0].camera.push({
+    offsetMs: 2000,
+    position: [2, -6, 3],
+    lookAt: [0, 0, 1],
+    fovDeg: 45,
+    rollDeg: 0,
+  });
+  const issues = validateEpisode(episode).issues;
+  assert.ok(issues.some((issue) => issue.path === "$.shots[0].camera[2].offsetMs"));
+});
+
 test("rejects cues beyond episode duration and malformed captions", () => {
   const episode = validEpisode();
   episode.audioCues[0].endMs = 5000;
