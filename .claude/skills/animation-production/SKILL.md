@@ -95,13 +95,28 @@ Keep world configuration, geometry, materials, shading, lighting, and final grad
 
 ## 5. Camera and shot system
 
-- Store shot timing and camera data with the story. Each shot owns its start frame, duration, cut/transition, position, look target, FOV, and roll.
-- Evaluate camera pose directly from the requested frame. Do not depend on previous frames, wall-clock time, or requestAnimationFrame.
-- Use smootherstep: 6t^5 - 15t^4 + 10t^3.
-- Initial glide target: 18–40 frames. Hold creep: 0.15–0.35% per frame. Punch: about 0.6% per frame.
-- Avoid unexplained static holds and sudden position/FOV jumps.
-- Support motivated dolly, truck, pan, tilt, orbit, crane, push, pull, zoom, whip, and Dutch-angle moves as needed.
+Episode camera data is defined per shot:
+
+- `startMs` and `durationMs` define the shot interval.
+- `camera` is an ordered list of keyframes. Each keyframe has an `offsetMs` relative to the shot, `position`, `lookAt`, `fovDeg`, and `rollDeg`.
+- Keyframe offsets must be strictly increasing and fall within the shot duration. Do not convert them to frame numbers when authoring episode data.
+- The camera adapter samples absolute output frames at `frame * 1000 / fps`. Shot intervals are start-inclusive and end-exclusive. A frame not covered by a shot is an error.
+- Between keyframes, use the shared smootherstep interpolation. Before the first keyframe and after the last keyframe, hold the nearest endpoint.
+- Camera evaluation must depend only on the compiled episode and requested frame. Do not depend on previously rendered frames, wall-clock time, or requestAnimationFrame.
+- Avoid unexplained static holds and sudden position/FOV jumps. Choose motivated camera movement for the action and composition of each shot.
+- Support dolly, truck, pan, tilt, orbit, crane, push, pull, zoom, whip, and Dutch-angle moves when the story benefits from them.
 - Use depth of field only when it supports subject separation and composition.
+
+### Inspect camera data
+
+When a validated episode JSON exists, inspect camera poses before connecting it to a renderer:
+
+```sh
+npm run episode:camera -- path/to/episode.json
+npm run episode:camera -- path/to/episode.json 0,15,30
+```
+
+The command compiles the episode through the production validator and camera adapter, then prints deterministic camera poses for the requested frames. Without an explicit frame list it samples the first and last output frames. A validation or coverage error must be fixed in the episode data; do not bypass the adapter. This command verifies camera data only. It does not render a scene or produce a video.
 
 ## 6. Character system and deterministic motion
 

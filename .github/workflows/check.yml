@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Package the Claude skill
+      - name: Package the Claude skill and camera inspection runtime
         run: |
           set -eu
           mkdir -p dist/animation-production
@@ -40,9 +40,21 @@ jobs:
           cp -R .claude/skills/animation-production/references dist/animation-production/
           mkdir -p dist/animation-production/schemas
           cp schemas/episode.schema.json dist/animation-production/schemas/
+          cp package.json dist/animation-production/
+          mkdir -p dist/animation-production/scripts
+          cp scripts/inspect_episode_camera.ts dist/animation-production/scripts/
+          mkdir -p dist/animation-production/src/episode
+          mkdir -p dist/animation-production/src/camera
+          mkdir -p dist/animation-production/src/core
+          cp src/episode/camera-adapter.ts src/episode/validate.ts dist/animation-production/src/episode/
+          cp src/camera/easing.ts dist/animation-production/src/camera/
+          cp src/core/frame.ts dist/animation-production/src/core/
           test -s dist/animation-production/SKILL.md
-          test -s dist/animation-production/references/production-requirements.md
-          test -s dist/animation-production/schemas/episode.schema.json
+          test -s dist/animation-production/scripts/inspect_episode_camera.ts
+          test -s dist/animation-production/src/episode/camera-adapter.ts
+          test -s dist/animation-production/src/episode/validate.ts
+          test -s dist/animation-production/src/camera/easing.ts
+          test -s dist/animation-production/src/core/frame.ts
           cd dist
           zip -r animation-production-skill.zip animation-production
           unzip -l animation-production-skill.zip
