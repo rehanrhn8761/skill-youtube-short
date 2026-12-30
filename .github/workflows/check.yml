@@ -5,6 +5,9 @@ on:
   push:
     paths:
       - ".github/workflows/check.yml"
+      - "package.json"
+      - "src/**"
+      - "tests/**"
 
 permissions:
   contents: read
