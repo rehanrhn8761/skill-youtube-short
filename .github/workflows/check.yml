@@ -49,7 +49,7 @@ jobs:
           bpy.ops.object.delete(use_global=False)
 
           scene = bpy.context.scene
-          scene.render.engine = "BLENDER_EEVEE_NEXT"
+          scene.render.engine = "BLENDER_EEVEE"
           scene.render.resolution_x = 320
           scene.render.resolution_y = 568
           scene.render.resolution_percentage = 100
@@ -89,7 +89,8 @@ jobs:
           bpy.ops.render.render(animation=True)
           PY
           mkdir -p /tmp/frames
-          blender --background --factory-startup --python /tmp/render_test.py
+          blender --background --factory-startup --python-exit-code 1 --python /tmp/render_test.py
+          test "$(find /tmp/frames -maxdepth 1 -name "frame_*.png" | wc -l)" -eq 48
 
       - name: Encode and validate the rendered video
         run: |
