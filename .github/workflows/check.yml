@@ -9,6 +9,7 @@ on:
       - "CLAUDE.md"
       - ".claude/**"
       - "package.json"
+      - "schemas/**"
       - "src/**"
       - "tests/**"
       - "scripts/**"
@@ -37,8 +38,11 @@ jobs:
           mkdir -p dist/animation-production
           cp .claude/skills/animation-production/SKILL.md dist/animation-production/
           cp -R .claude/skills/animation-production/references dist/animation-production/
+          mkdir -p dist/animation-production/schemas
+          cp schemas/episode.schema.json dist/animation-production/schemas/
           test -s dist/animation-production/SKILL.md
           test -s dist/animation-production/references/production-requirements.md
+          test -s dist/animation-production/schemas/episode.schema.json
           cd dist
           zip -r animation-production-skill.zip animation-production
           unzip -l animation-production-skill.zip
