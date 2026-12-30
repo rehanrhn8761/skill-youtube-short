@@ -20,7 +20,7 @@ test("animation skill has valid frontmatter and a useful trigger description", (
 });
 
 test("animation skill links to its production requirements", async () => {
-  assert.match(skill, /\[production requirements\]\(references\/production-requirements\.md\)/);
+  assert.match(skill, /\[(?:production requirements|Production requirements)\]\(references\/production-requirements\.md\)/);
   await assert.doesNotReject(readFile(requirementsPath, "utf8"));
 });
 

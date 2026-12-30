@@ -25,7 +25,7 @@ test("skill explicitly supports Claude Free chat without assuming Claude Code", 
 });
 
 test("skill links to the detailed production requirements", () => {
-  assert.match(skill, /\[production requirements\]\(references\/production-requirements\.md\)/);
+  assert.match(skill, /\[(?:production requirements|Production requirements)\]\(references\/production-requirements\.md\)/);
   assert.ok(readFileSync(referencePath, "utf8").length > 1000);
 });
 
