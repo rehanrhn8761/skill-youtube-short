@@ -117,7 +117,7 @@ Keep world configuration, geometry, materials, shading, lighting, and final grad
 - Integrate narration, licensed music, sound effects, and captions as separate, testable stages.
 - Keep provider credentials in GitHub Secrets, never in code or logs.
 - Primary delivery is vertical 1080x1920, 9:16, MP4/H.264, with AAC audio at 48 kHz where supported.
-- Select 30 or 60 FPS based on motion requirements and measured pipeline capability. Select episode duration from the story, narration, and pacing; the latest working reference is about 30–50 seconds, not a mandatory limit.
+- Select 30 or 60 FPS based on motion requirements and measured pipeline capability. Use 45–60 seconds as the initial planning target from the owner's original brief, not a hard limit. Let the story, narration, pacing, platform constraints, and measured render capability determine the final duration; do not pad a story to meet the target.
 - Loudness, true peak, music level, SFX level, and silence thresholds are measured starting points, not universal constants. Use loudness analysis and listen to the actual mix before setting acceptance limits.
 - Captions must match spoken words and timing. Never guess word timings.
 - Do not claim audio synchronization until timing is generated from or checked against the actual narration.
