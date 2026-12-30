@@ -59,6 +59,28 @@ const DEFAULT_SIZE: Readonly<Record<EnvironmentObjectKind, readonly [number, num
   water: [8, 0.05, 8],
 };
 
+const DEFAULT_POSITION: Readonly<Record<EnvironmentObjectKind, readonly [number, number, number]>> = {
+  building: [-5, 3.5, -8],
+  "cobblestone-road": [0, 0, 0],
+  barrel: [-1.2, 0.55, 2],
+  crate: [1.1, 0.45, 2.2],
+  wagon: [3, 0.9, 3],
+  trough: [-3, 0.35, 3],
+  "hitching-rail": [-2.5, 0.6, -1],
+  "water-tower": [7, 3.5, -12],
+  lamp: [-4, 1.6, -2],
+  well: [4, 0.6, 1],
+  "telegraph-pole": [8, 3, -8],
+  fence: [6, 0.6, 4],
+  "wooden-deck": [0, 0.1, -8],
+  grass: [-5, 0.04, 5],
+  "stone-wall": [-8, 0.75, -5],
+  "brick-facade": [5, 3.5, -9],
+  roof: [5, 7.4, -9],
+  "wooden-structure": [8, 1.25, 5],
+  water: [0, 0.025, -15],
+};
+
 const MATERIAL_FOR: Readonly<Record<EnvironmentObjectKind, string>> = {
   building: "facade",
   "cobblestone-road": "cobblestone",
@@ -92,10 +114,10 @@ export function buildEnvironment(brief: EnvironmentBrief): EnvironmentLayout {
   }
 
   return {
-    objects: uniqueKinds.map((kind, index) => ({
+    objects: uniqueKinds.map((kind) => ({
       id: brief.seed + ":" + kind,
       kind,
-      position: [index * 2.5, 0, -index * 1.5],
+      position: DEFAULT_POSITION[kind],
       size: DEFAULT_SIZE[kind],
       material: MATERIAL_FOR[kind],
       visibleFromCamera: true,
