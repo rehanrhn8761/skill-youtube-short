@@ -2,47 +2,46 @@
 
 ## Purpose
 
-Build one Claude-compatible Agent Skill backed by a real, repeatable animation production engine. The intended delivery is a story-driven vertical MP4, not a storyboard or a smoke-test video.
+Build one Claude-compatible Agent Skill backed by a repeatable animation production engine. The target is a story-driven vertical MP4.
 
 ## Before changing code
 
-1. Read this file and the relevant Skill instructions.
-2. Inspect the current branch, source, tests, scripts, and workflow.
-3. Check recent CI results for the current branch.
+1. Read this file and the production Skill.
+2. Inspect the branch, relevant source, tests, scripts, and workflow.
+3. Check CI for the current commit.
 4. Verify official documentation when a technical choice depends on current tool behavior.
-5. Make one bounded change and define how it will be tested.
+5. Make one bounded change and define its test.
 
 ## Architecture
 
-- `.claude/skills/animation-production/`: the single production Skill and its focused requirements reference.
-- `schemas/`: machine-readable production contracts.
-- `src/episode/`: episode validation and compilation adapters.
-- `src/camera/`: deterministic camera types and interpolation.
-- `src/environment/`: procedural environment configuration and rendering data.
+- `.claude/skills/animation-production/`: the single Skill and focused production requirements.
+- `schemas/`: machine-readable episode contract.
+- `src/episode/`: episode validation, camera compilation, and render manifest.
+- `src/camera/`: camera types and deterministic interpolation.
+- `src/environment/`: procedural environment layout and visual data.
 - `src/story/`: story and shot structures.
-- `scripts/`: executable production and inspection commands.
-- `tests/`: automated behavior and contract tests.
-- `.github/workflows/`: CI, packaging, and render checks.
+- `scripts/`: executable camera inspection and Blender preview commands.
+- `tests/`: unit, contract, and preview-manifest tests.
+- `.github/workflows/`: tests, Skill packaging, and Blender preview integration.
 
-The current Blender environment render is a smoke test, not the final episode renderer. Do not present it as a completed production pipeline.
+The Blender preview currently renders episode environment objects and evaluated camera motion. Character animation and audio/caption composition are not yet connected. Do not present a preview as a finished episode.
 
 ## Invariants
 
-- The story decides scene content; visual references guide quality and technique, not copied scenes.
-- Episode camera times and keyframe offsets are milliseconds. Compile through `src/episode/camera-adapter.ts`; do not independently round timestamps to frames.
-- Rendered state is deterministic from frame number and seed. No wall-clock animation or unseeded randomness.
-- Keep schema, validator, runtime, tests, packaging, and Skill instructions consistent.
-- Keep modules focused and avoid duplicate sources of truth.
-- Do not add paid services, external AI models, cloud GPU dependencies, or manual editing requirements without a demonstrated need and approval.
+- Story data decides scene content. Video references guide technique and quality, not copied scenes or distinctive designs.
+- Episode camera times and keyframe offsets use milliseconds. Compile and evaluate them through the episode camera adapter.
+- Rendered state is derived from frame number and seed, never wall-clock time or unseeded randomness.
+- Keep schema, validator, runtime, tests, Skill packaging, and instructions consistent.
+- Keep each module focused. Do not add documentation, dependencies, or duplicate instructions without a concrete use.
 
 ## Verification
 
 - Run `npm test` for code and contract changes.
-- Run the relevant script or render check.
-- Inspect actual output when changing visual or audio behavior.
+- Run the relevant script or render test.
+- Inspect rendered output for visual changes.
 - Check CI for the exact commit.
-- Report what changed, what passed, what remains unverified, and the next step. Never invent test results or claim an uninspected MP4 is complete.
+- Report actual changes, results, unverified behavior, and remaining work. Never invent test results or claim an uninspected MP4 is complete.
 
 ## Style
 
-Keep documentation short, practical, and factual. Do not use bold formatting. Do not copy long prompts into source files. Use them to derive concise requirements and executable behavior.
+Keep documentation short, practical, and factual. Do not use bold formatting or copy long prompts into files. Convert owner specifications into concise requirements and executable behavior.

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "episodeId": "episode-preview-fixture",
+  "seed": "preview-seed",
+  "fps": 24,
+  "width": 1080,
+  "height": 1920,
+  "durationMs": 1000,
+  "wordsFile": "words.json",
+  "shots": [
+    {
+      "id": "shot-01",
+      "startMs": 0,
+      "durationMs": 1000,
+      "transition": {
+        "kind": "cut",
+        "durationMs": 0
+      },
+      "camera": [
+        {
+          "offsetMs": 0,
+          "position": [0, 3, 8],
+          "lookAt": [0, 1, 0],
+          "fovDeg": 50,
+          "rollDeg": 0
+        },
+        {
+          "offsetMs": 1000,
+          "position": [1, 3, 8],
+          "lookAt": [0, 1, 0],
+          "fovDeg": 45,
+          "rollDeg": 0
+        }
+      ]
+    }
+  ],
+  "characterCues": [],
+  "audioCues": [],
+  "captionCues": [],
+  "environmentObjects": [
+    {
+      "id": "ground",
+      "kind": "ground",
+      "position": [0, -0.15, 0],
+      "size": [8, 0.3, 8],
+      "material": "stone"
+    },
+    {
+      "id": "story-prop",
+      "kind": "crate",
+      "position": [0, 0.55, 0],
+      "size": [1.4, 1.1, 1.2],
+      "material": "wood"
+    }
+  ]
+}

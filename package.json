@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "episode:camera": "node --experimental-strip-types scripts/inspect_episode_camera.ts"
+    "episode:camera": "node --experimental-strip-types scripts/inspect_episode_camera.ts",
+    "episode:preview": "node --experimental-strip-types scripts/render_episode_preview.ts"
   }
 }

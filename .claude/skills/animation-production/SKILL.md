@@ -1,7 +1,7 @@
 ---
 name: animation-production
 description: Produces story-driven 2.5D animated Shorts and operates this repository's production pipeline. Use for episode research, story and shot planning, production data, animation code, rendering, audio, captions, and output QA.
-compatibility: Requires Node.js 22 and shell access for current scripts. Blender and FFmpeg are required only for render stages.
+compatibility: Requires Node.js 22 and shell access. Blender and FFmpeg are required for preview rendering.
 ---
 
 # Animation production
@@ -12,43 +12,40 @@ Use it for episode creation and changes to the animation pipeline. Read `AGENTS.
 
 ## Run the workflow
 
-1. Inspect the request, current branch, changed files, relevant source, tests, package scripts, and available tools. Never assume a command or runtime exists.
-2. Identify the next production stage that is actually implemented. Check its inputs, outputs, and dependencies in the repository before using it.
-3. Create or update structured episode data. Follow `schemas/episode.schema.json`; keep stage handoffs explicit and machine-readable.
-4. Validate data before passing it to another stage. Fix contract errors at their source; do not bypass validators.
-5. Execute the available script or runtime. When a required stage is missing, implement that stage as a bounded code change with tests; do not describe it as an existing capability.
-6. Verify the actual output. Tests verify code behavior; rendered frames verify visuals; listening verifies audio; only a checked MP4 is a completed episode.
-7. Report changed files, commands and results, output evidence, remaining gaps, and the next bounded stage.
+1. Inspect the request, branch, relevant files, tests, scripts, and available tools.
+2. Identify which production stages are implemented. Check each stage's input, output, and dependencies before using it.
+3. Create episode data using `schemas/episode.schema.json`.
+4. Validate every stage handoff. Fix invalid data at its source; never bypass the contract.
+5. Run the available production command. Implement a missing stage as a small tested code change rather than describing it as available.
+6. Verify the actual output and report the evidence and remaining gaps.
 
 ## Episode pipeline
 
-Follow the story-driven order:
+`idea → research → story/narration → shot plan → episode JSON → assets and scene → animation/camera → audio/captions → render/mux → QA → MP4`
 
-`idea → research → story/narration → shot plan → episode JSON → assets and scene → animation/camera → narration/audio/captions → render/mux → QA → MP4`
+Adapt duration, scenes, shots, characters, props, effects, and assets to the story. Do not force fixed limits. Treat 45–60 seconds as a planning reference only.
 
-Adapt the number and length of scenes, shots, characters, props, effects, and assets to the story. Do not force a fixed duration or shot count. Treat 45–60 seconds as a planning reference only.
+Research factual claims and retain their sources with the episode. Indonesian is the default narration and subtitle language. Derive `words.json` from actual narration audio; never invent word timing.
 
-Research factual claims and keep sources with the episode. Write natural Indonesian narration by default. Derive `words.json` from the actual narration audio; never invent word timestamps.
+## Executable commands
 
-## Current executable interface
+- Tests: `npm test`
+- Inspect camera poses: `npm run episode:camera -- episode.json`
+- Render a visual preview: `npm run episode:preview -- episode.json output/preview.mp4`
 
-- Run tests: `npm test`
-- Inspect camera data: `npm run episode:camera -- episode.json`
-- Inspect selected frames: `npm run episode:camera -- episode.json 0,15,30`
+The preview command validates episode data, evaluates camera poses through the TypeScript adapter, builds the scene from `environmentObjects`, renders frames in Blender, encodes H.264 with FFmpeg, and checks the MP4 metadata and decode. Preview resolution can be reduced with a final scale argument between 0 and 1.
 
-The camera command validates the episode, compiles its millisecond camera keyframes, and prints deterministic poses. It does not build a scene or render a video.
-
-Before using another command, inspect `package.json` and `scripts/`. Never invent commands or imply an unimplemented stage is available.
+The current preview renderer supports episode environment objects and camera motion. It does not yet render characters, narration, music, sound effects, or captions. It is not a finished episode pipeline.
 
 ## Production rules
 
 - The story determines locations, environment, props, events, atmosphere, and shot design.
-- Keep the recurring illustrated character recognizable. Choose 2D cutout, layered 2D rig, or 3D elements only when the shot requires them.
-- Define camera paths per shot. Episode timing and keyframes use milliseconds; evaluate them at integer output-frame timestamps through `src/episode/camera-adapter.ts`.
-- Rendered state must be deterministic from episode data, frame number, and seed. Do not use wall-clock time or unseeded randomness.
-- Use one validated JSON contract between production stages. Keep the schema, validator, runtime, tests, and Skill instructions aligned.
-- Keep the owner out of manual coding, asset preparation, animation, timeline editing, and audio/video assembly.
+- Preserve the recurring illustrated character. Choose 2D cutout, layered 2D rig, or 3D elements according to the shot.
+- Camera paths belong to individual shots. Episode keyframes use milliseconds and are evaluated at integer output-frame timestamps through `src/episode/camera-adapter.ts`.
+- Rendered state must be deterministic from episode data, frame number, and seed.
+- Keep the schema, validator, runtime, tests, packaging, and Skill instructions aligned.
+- Do not require the owner to code, prepare assets, animate, edit timelines, or assemble audio/video.
 
 ## Completion
 
-A brief, storyboard, JSON file, still, smoke render, passing test, or metadata probe is not a finished episode. Claim completion only after a playable vertical MP4 has passed metadata and decode checks and its representative frames and audio have been inspected.
+A brief, storyboard, JSON file, still, preview, passing test, or metadata probe is not a finished episode. Claim completion only after a playable final MP4 passes metadata and decode checks and its representative frames and audio have been inspected.
