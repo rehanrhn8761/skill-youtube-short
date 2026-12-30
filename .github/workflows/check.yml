@@ -55,33 +55,46 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare render diagnostics
+        run: mkdir -p output/environment-frames
       - name: Install Blender and FFmpeg
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender ffmpeg
+          set -euo pipefail
+          sudo apt-get update 2>&1 | tee output/install.log
+          sudo apt-get install -y blender ffmpeg 2>&1 | tee -a output/install.log
       - name: Report render environment
         run: |
-          blender --version
-          ffmpeg -version
-          nproc
-          free -h
-          df -h .
+          set -euo pipefail
+          {
+            blender --version
+            ffmpeg -version
+            nproc
+            free -h
+            df -h .
+          } 2>&1 | tee output/environment.log
       - name: Render procedural environment
         run: |
-          set -eu
-          mkdir -p output/environment-frames
-          RENDER_DIR="$PWD/output/environment-frames" blender --background --factory-startup --python-exit-code 1 --python scripts/render_environment_smoke.py
+          set -euo pipefail
+          RENDER_DIR="$PWD/output/environment-frames" blender --background --factory-startup --python-exit-code 1 --python scripts/render_environment_smoke.py 2>&1 | tee output/render.log
           test "$(find output/environment-frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 24
       - name: Encode and validate preview video
         run: |
-          set -eu
+          set -euo pipefail
           ffmpeg -y -framerate 24 -start_number 1 -i output/environment-frames/frame_%04d.png \
-            -c:v libx264 -pix_fmt yuv420p -movflags +faststart output/environment-preview.mp4
+            -c:v libx264 -pix_fmt yuv420p -movflags +faststart output/environment-preview.mp4 2>&1 | tee output/encode.log
           ffprobe -v error -select_streams v:0 \
             -show_entries stream=codec_name,width,height,r_frame_rate \
-            -show_entries format=duration -of json output/environment-preview.mp4
+            -show_entries format=duration -of json output/environment-preview.mp4 | tee output/probe.json
           test -s output/environment-preview.mp4
-          ffmpeg -v error -i output/environment-preview.mp4 -f null -
+          ffmpeg -v error -i output/environment-preview.mp4 -f null - 2>&1 | tee output/decode.log
+      - name: Upload render diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: environment-render-diagnostics
+          path: output/*.log
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload rendered preview and frames
         uses: actions/upload-artifact@v4
         with:
