@@ -105,6 +105,8 @@ function validateEpisode(input: unknown): EpisodeValidation {
       }
       if (!isInteger(raw.transition.durationMs) || raw.transition.durationMs < 0) {
         add(issues, path + ".transition.durationMs", "must be a non-negative integer");
+      } else if (raw.transition.kind === "cut" && raw.transition.durationMs !== 0) {
+        add(issues, path + ".transition.durationMs", "must be zero for cut transitions");
       }
     }
     if (!Array.isArray(raw.camera) || raw.camera.length === 0) add(issues, path + ".camera", "must contain at least one keyframe");

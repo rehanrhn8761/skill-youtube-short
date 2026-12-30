@@ -178,7 +178,28 @@
               "type": "integer",
               "minimum": 0
             }
-          }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "cut"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "durationMs": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          ]
         },
         "camera": {
           "type": "array",

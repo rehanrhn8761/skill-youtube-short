@@ -85,6 +85,24 @@ test("rejects duplicate shot identifiers and overlapping shots", () => {
   assert.ok(issues.some((issue) => issue.message === "overlaps or is out of order"));
 });
 
+test("requires zero duration for cut transitions but permits timed transitions", () => {
+  const cutEpisode = validEpisode();
+  cutEpisode.shots[0].transition.durationMs = 200;
+  assert.ok(
+    validateEpisode(cutEpisode).issues.some(
+      (issue) => issue.path === "$.shots[0].transition.durationMs" &&
+        issue.message === "must be zero for cut transitions",
+    ),
+  );
+
+  const animatedTransitionEpisode = validEpisode();
+  animatedTransitionEpisode.shots[0].transition = {
+    kind: "crossfade",
+    durationMs: 200,
+  };
+  assert.equal(validateEpisode(animatedTransitionEpisode).valid, true);
+});
+
 test("rejects camera keyframes outside their shot and invalid vectors", () => {
   const episode = validEpisode();
   episode.shots[0].camera[0].offsetMs = 5000;

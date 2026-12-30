@@ -37,6 +37,29 @@ test("episode contract covers shots, camera, character, audio, and captions", ()
   assert.ok(schema.$defs.captionCue.required?.includes("wordStartIndex"));
 });
 
+test("schema requires zero duration when a transition kind is cut", () => {
+  const transition = schema.$defs.shot.properties?.transition as {
+    allOf?: Array<{
+      if?: {
+        required?: string[];
+        properties?: { kind?: { const?: string } };
+      };
+      then?: {
+        properties?: { durationMs?: { const?: number } };
+      };
+    }>;
+  };
+
+  assert.ok(
+    transition.allOf?.some(
+      (rule) =>
+        rule.if?.required?.includes("kind") === true &&
+        rule.if.properties?.kind?.const === "cut" &&
+        rule.then?.properties?.durationMs?.const === 0,
+    ),
+  );
+});
+
 test("all timeline event definitions use millisecond fields", () => {
   for (const [name, required] of [
     ["shot", ["startMs", "durationMs"]],
