@@ -112,9 +112,11 @@ function validateEpisode(input: unknown): EpisodeValidation {
       let previousCameraOffset = -1;
       raw.camera.forEach((frame, frameIndex) => {
         const framePath = path + ".camera[" + frameIndex + "]";
-      if (!isObject(frame)) { add(issues, framePath, "must be an object"); return; }
-      const frameKeys = ["offsetMs", "position", "lookAt", "fovDeg", "rollDeg"];
-      if (!hasKeys(frame, frameKeys) || !hasOnlyKeys(frame, frameKeys)) add(issues, framePath, "has missing or unsupported properties");
+        if (!isObject(frame)) { add(issues, framePath, "must be an object"); return; }
+        const frameKeys = ["offsetMs", "position", "lookAt", "fovDeg", "rollDeg"];
+        if (!hasKeys(frame, frameKeys) || !hasOnlyKeys(frame, frameKeys)) {
+          add(issues, framePath, "has missing or unsupported properties");
+        }
         if (!isInteger(frame.offsetMs) || frame.offsetMs < 0 || (isInteger(length) && frame.offsetMs > length)) {
           add(issues, framePath + ".offsetMs", "must fall within the shot duration");
         } else {
@@ -124,7 +126,7 @@ function validateEpisode(input: unknown): EpisodeValidation {
           previousCameraOffset = frame.offsetMs;
         }
         validateVector(frame.position, framePath + ".position", issues);
-      validateVector(frame.lookAt, framePath + ".lookAt", issues);
+        validateVector(frame.lookAt, framePath + ".lookAt", issues);
         if (!isFiniteNumber(frame.fovDeg) || frame.fovDeg <= 0 || frame.fovDeg >= 180) {
           add(issues, framePath + ".fovDeg", "must be between 0 and 180 degrees");
         }
