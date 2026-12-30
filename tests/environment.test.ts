@@ -49,6 +49,17 @@ test("environment layout contains only objects required by the story", () => {
     "building", "cobblestone-road", "water",
   ]);
   assert.equal(layout.objects[2].material, "water");
+  assert.deepEqual(layout.objects[0].position, [-5, 3.5, -8]);
+  assert.deepEqual(layout.objects[1].position, [0, 0, 0]);
+  assert.deepEqual(layout.objects[2].position, [0, 0.025, -15]);
+
+  const reordered = buildEnvironment({
+    seed: "canal-story",
+    requiredObjects: ["water", "building", "cobblestone-road"],
+  });
+  const positionsByKind = (objects: typeof layout.objects) =>
+    Object.fromEntries(objects.map((item) => [item.kind, item.position]));
+  assert.deepEqual(positionsByKind(reordered.objects), positionsByKind(layout.objects));
   assert.throws(() => buildEnvironment({ seed: "", requiredObjects: [] }), RangeError);
   assert.throws(() => buildEnvironment({
     seed: "duplicate",
