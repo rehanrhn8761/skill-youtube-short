@@ -10,15 +10,15 @@ Follow `AGENTS.md` and `CLAUDE.md`. This skill tells the agent how to implement 
 ## 1. Before every change
 
 1. Read this skill and `AGENTS.md`.
-2. Inspect the current tree, relevant source, tests, package scripts, and workflow.
-3. Read the applicable owner requirements from the conversation. Preserve exact constraints and distinguish requirements from starting values.
+2. Read references/production-requirements.md and inspect the current tree, relevant source, tests, package scripts, and workflow.
+3. Treat references/production-requirements.md as the checked-in technical acceptance reference. Read applicable owner requirements from the conversation and reconcile newer corrections. Preserve constraints and distinguish requirements from starting values.
 4. Search current official documentation for the technology/API being changed. Prefer primary documentation (Three.js, Remotion, FFmpeg, GitHub Actions, audio/TTS provider). Check version compatibility and cite or record the source in the change report.
 5. Inspect recent workflow runs and identify expensive or failing steps.
 6. Define one small change, its expected behavior, and the test that proves it.
 
 Do not infer repository state from an old report. Re-read the live branch.
 
-## 2. Story controls the scene
+Before implementing a production stage, read its complete section in references/production-requirements.md. The reference is an acceptance specification, not permission to claim unimplemented features. Implement requirements in code and tests.\n\n## 2. Story controls the scene
 
 - The story decides the location, architecture, props, characters, weather, time of day, and events for each shot.
 - The supplied town image is a visual-language reference only. It does not require every episode to contain its canal, wagon, barrels, or exact street layout.
