@@ -16,7 +16,8 @@
     "shots",
     "characterCues",
     "audioCues",
-    "captionCues"
+    "captionCues",
+    "environmentObjects"
   ],
   "properties": {
     "schemaVersion": {
@@ -74,6 +75,12 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/captionCue"
+      }
+    },
+    "environmentObjects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/environmentObject"
       }
     }
   },
@@ -293,6 +300,44 @@
         "wordEndIndex": {
           "type": "integer",
           "minimum": 0
+        }
+      }
+    },
+    "environmentObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "position",
+        "size",
+        "material"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "size": {
+          "$ref": "#/$defs/vec3"
+        },
+        "material": {
+          "type": "string",
+          "minLength": 1
+        },
+        "layer": {
+          "enum": [
+            "foreground",
+            "midground",
+            "background"
+          ]
         }
       }
     }
