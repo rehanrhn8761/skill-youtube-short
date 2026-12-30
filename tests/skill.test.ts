@@ -40,7 +40,7 @@ test("Skill is a short operating procedure with real repository commands", () =>
   assert.match(skill, /npm run episode:camera/);
   assert.match(skill, /scripts\//);
   assert.match(packageJson.scripts["episode:camera"], /inspect_episode_camera\.ts/);
-  assert.match(skill, /Do not describe it as an existing capability/);
+  assert.match(skill, /do not describe it as an existing capability/i);
 });
 
 test("production requirements preserve the owner's adaptive creative direction", () => {
