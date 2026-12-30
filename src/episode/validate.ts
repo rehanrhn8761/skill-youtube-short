@@ -108,21 +108,29 @@ function validateEpisode(input: unknown): EpisodeValidation {
       }
     }
     if (!Array.isArray(raw.camera) || raw.camera.length === 0) add(issues, path + ".camera", "must contain at least one keyframe");
-    else raw.camera.forEach((frame, frameIndex) => {
-      const framePath = path + ".camera[" + frameIndex + "]";
+    else {
+      let previousCameraOffset = -1;
+      raw.camera.forEach((frame, frameIndex) => {
+        const framePath = path + ".camera[" + frameIndex + "]";
       if (!isObject(frame)) { add(issues, framePath, "must be an object"); return; }
       const frameKeys = ["offsetMs", "position", "lookAt", "fovDeg", "rollDeg"];
       if (!hasKeys(frame, frameKeys) || !hasOnlyKeys(frame, frameKeys)) add(issues, framePath, "has missing or unsupported properties");
-      if (!isInteger(frame.offsetMs) || frame.offsetMs < 0 || (isInteger(length) && frame.offsetMs > length)) {
-        add(issues, framePath + ".offsetMs", "must fall within the shot duration");
-      }
-      validateVector(frame.position, framePath + ".position", issues);
+        if (!isInteger(frame.offsetMs) || frame.offsetMs < 0 || (isInteger(length) && frame.offsetMs > length)) {
+          add(issues, framePath + ".offsetMs", "must fall within the shot duration");
+        } else {
+          if (frame.offsetMs <= previousCameraOffset) {
+            add(issues, framePath + ".offsetMs", "must be strictly increasing within the shot");
+          }
+          previousCameraOffset = frame.offsetMs;
+        }
+        validateVector(frame.position, framePath + ".position", issues);
       validateVector(frame.lookAt, framePath + ".lookAt", issues);
-      if (!isFiniteNumber(frame.fovDeg) || frame.fovDeg <= 0 || frame.fovDeg >= 180) {
-        add(issues, framePath + ".fovDeg", "must be between 0 and 180 degrees");
-      }
-      if (!isFiniteNumber(frame.rollDeg)) add(issues, framePath + ".rollDeg", "must be finite");
-    });
+        if (!isFiniteNumber(frame.fovDeg) || frame.fovDeg <= 0 || frame.fovDeg >= 180) {
+          add(issues, framePath + ".fovDeg", "must be between 0 and 180 degrees");
+        }
+        if (!isFiniteNumber(frame.rollDeg)) add(issues, framePath + ".rollDeg", "must be finite");
+      });
+    }
   });
 
   const env = Array.isArray(input.environmentObjects) ? input.environmentObjects : [];
