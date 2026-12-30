@@ -179,3 +179,5 @@ def build_scene():
 if __name__ == "__main__":
     build_scene()
     bpy.ops.render.render(animation=True)
+
+# Executed by the environment-render GitHub Actions job.
