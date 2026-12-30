@@ -54,7 +54,49 @@ The story decides the locations, architecture, props, characters, weather, time 
 
 A production brief, storyboard, JSON file, or still image is not a finished animation. A finished episode requires a rendered MP4 and technical plus visual/audio checks.
 
-## 3. Story and factual accuracy
+## 3. Animation craft: create the illusion of life
+
+Animation is the controlled illusion that static forms are alive, weighted, aware, and emotionally present. Do not treat animation as moving drawings or models between coordinates. Every movement must communicate physical cause, intention, emotion, or direct the viewer's attention.
+
+### Space, time, and force
+
+- Design timing and spacing together. The same distance can feel heavy, light, hesitant, sudden, or elastic depending on how frames distribute that distance over time.
+- Use acceleration, deceleration, arcs, overlap, follow-through, anticipation, and controlled overshoot to express inertia. Do not apply easing mechanically: the curve must fit the mass, force, surface, and intention.
+- Separate motion axes when simultaneous movement would look mechanical. Let hips, chest, head, hands, feet, props, and camera lead or follow according to the action.
+- Every action needs a readable cause and consequence. Gravity, momentum, balance, friction, impact, deformation, and recovery must agree unless a deliberate cartoon exaggeration makes the intended joke or emotion clearer.
+- Establish a support point and center of mass. Feet must plant, hands must grip, objects must transfer force, and collisions must produce a coherent reaction. Avoid sliding, floating, penetration, and weightless stops.
+- Use arcs and connected trajectories. Avoid straight-line interpolation when a curved path better expresses body mechanics or object motion.
+
+### Acting and psychology
+
+- Animate intention before movement. A change of attention can begin with the eyes, then head, torso, and limbs; use this sequence only when it supports the character's thought and timing.
+- Build each action from motivation: what the character notices, wants, fears, decides, and does. Pauses and stillness are active choices, not empty frames.
+- Use pose, silhouette, gaze, asymmetry, posture, tempo, and gesture to communicate subtext without dialogue.
+- Movement rhythm must reflect character and emotion. Hesitation, panic, confidence, fatigue, curiosity, and deadpan humor require distinct timing and spacing.
+- Facial animation must remain readable at phone size. Use eye direction, brows, mouth shape, and small asymmetries deliberately; avoid random facial motion and decorative micro-movements.
+- Prepare mouth shapes and jaw movement in relation to speech where useful, then validate lip-sync against actual audio timing. Do not invent phoneme precision when the available alignment cannot support it.
+
+### Directing attention
+
+- Treat the frame as a hierarchy of attention. Use contrast in movement, scale, silhouette, focus, lighting, color, and camera to guide the eye toward the story beat.
+- A moving element gains emphasis against stillness. Do not animate everything at once.
+- Stage actions so the viewer can read the anticipation, contact, reaction, and result. Preserve clear silhouettes and avoid hiding important hand-object contact.
+- Camera movement must have a dramatic or spatial reason. It should reveal, follow, emphasize, compare, or reframe—not move merely to appear cinematic.
+- Compose for a vertical phone screen. Check the actual final-size image, UI-safe areas, face readability, and the number of competing focal points.
+
+### Production method
+
+1. Observe or research the physical action and emotional intention. Identify mass, support, force, direction, timing, and the key visual information.
+2. Block key poses and camera first. Confirm silhouette, balance, staging, and story clarity before adding detail.
+3. Establish timing and spacing. Test the action at playback speed, not only as still frames.
+4. Refine arcs, axis separation, anticipation, overlap, follow-through, secondary motion, and contact.
+5. Polish facial acting, eye focus, asymmetry, lip-sync, transitions, and small details only where they strengthen the beat.
+6. Review frame-by-frame and at normal speed. Remove jitter, accidental drift, unnecessary motion, broken contact, and unclear poses.
+7. Verify determinism: the same episode data, seed, and frame must produce the same pose and image.
+
+Do not force every principle into every shot. Select only the techniques that make the action physically convincing, emotionally legible, and narratively clear. Exaggeration is welcome when it preserves readable cause and effect.
+
+## 4. Story and factual accuracy
 
 - Use a clear hook, conflict, stakes, information gap, cause and effect, reveal, and concise ending.
 - Match the narration and shot count to the requested duration. Do not pad a story to reach a target.
@@ -62,7 +104,7 @@ A production brief, storyboard, JSON file, or still image is not a finished anim
 - Never invent sources, quotations, statistics, events, or audio timing.
 - The story determines scene content; the visual reference determines style only.
 
-## 4. Environment system
+## 5. Environment system
 
 Keep world configuration, geometry, materials, shading, lighting, and final grading in separate modules.
 
@@ -74,7 +116,7 @@ Keep world configuration, geometry, materials, shading, lighting, and final grad
 - Sun direction, shadows, fog tint, sky gradient, and grading must agree with the selected world time.
 - Treat numeric visual values as initial parameters. Inspect renders before tuning or claiming compliance.
 
-## 5. Camera and shot system
+## 6. Camera and shot system
 
 - Store shot timing and camera data with the story. Each shot owns its start frame, duration, cut/transition, position, look target, FOV, and roll.
 - Evaluate camera pose directly from the requested frame. Do not depend on previous frames, wall-clock time, or requestAnimationFrame.
@@ -84,7 +126,7 @@ Keep world configuration, geometry, materials, shading, lighting, and final grad
 - Support motivated dolly, truck, pan, tilt, orbit, crane, push, pull, zoom, whip, and Dutch-angle moves as needed.
 - Use depth of field only when it supports subject separation and composition.
 
-## 6. Character system and deterministic motion
+## 7. Character system and deterministic motion
 
 - Characters are illustrated 2D elements placed in a 3D scene, not realistic 3D humans.
 - Preserve proportions, outline, palette, facial construction, costume, and pose across shots.
@@ -93,7 +135,7 @@ Keep world configuration, geometry, materials, shading, lighting, and final grad
 - Keep feet aligned to the ground, billboard orientation correct, and contact shadows restrained.
 - Cache reusable character textures and geometry. Do not rebuild them on every frame.
 
-## 7. Audio, captions, and delivery
+## 8. Audio, captions, and delivery
 
 - Integrate narration, licensed music, sound effects, and captions as separate, testable stages.
 - Keep provider credentials in GitHub Secrets, never in code or logs.
@@ -103,7 +145,7 @@ Keep world configuration, geometry, materials, shading, lighting, and final grad
 - Captions must match spoken words and timing. Never guess word timings.
 - Do not claim audio synchronization until timing is generated from or checked against the actual narration.
 
-## 8. Implementation and verification
+## 9. Implementation and verification
 
 For each repository task:
 
@@ -117,7 +159,7 @@ For each repository task:
 
 A stage is complete only when code exists, tests pass, the relevant workflow succeeds, and required visual/audio output has been inspected. A layout data object is not a rendered environment. A smoke-test cube is not a production scene. Metadata is not visual QA.
 
-## 9. Scope and cost
+## 10. Scope and cost
 
 - Prefer open-source tools and the simplest architecture that meets the visual target.
 - Measure runner time, memory, and render duration before increasing resolution or scene complexity.
