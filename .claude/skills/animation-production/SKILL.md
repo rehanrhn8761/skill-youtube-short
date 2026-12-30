@@ -67,7 +67,7 @@ Prepare these production inputs as applicable:
 6. Caption text and word timing derived from the actual narration/audio.
 7. Structured episode data that the renderer can consume.
 
-Use `schemas/episode.schema.json` as the shared production-data contract. Episode timing uses milliseconds; `words.json` is the canonical word-timing source and must be derived from or checked against the actual narration audio. Camera evaluation may convert validated millisecond timing to integer frames using the episode FPS. Specialist stages must validate their JSON output against the contract before passing it downstream.
+Use `schemas/episode.schema.json` as the shared production-data contract. Episode and camera-keyframe timing use milliseconds. `src/episode/camera-adapter.ts` validates and snapshots the camera data once; render-time evaluation maps each integer frame to `frame * 1000 / fps` and interpolates the active shot's millisecond keyframes with the shared smootherstep functions. Do not round each keyframe independently to an integer frame. Shot intervals are start-inclusive and end-exclusive; uncovered frame times are errors. `words.json` is the canonical word-timing source and must be derived from or checked against the actual narration audio. Specialist stages must validate their JSON output against the contract before passing it downstream.
 
 The story decides the locations, architecture, props, characters, weather, time of day, and events. The supplied town image defines visual language only; it does not require every episode to contain its canal, wagon, barrels, or exact street layout.
 

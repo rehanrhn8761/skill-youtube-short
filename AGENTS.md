@@ -17,8 +17,9 @@ Do not implement from assumptions or copy the full prompt into source comments o
 ## Current architecture
 
 - `src/core/`: frame validation and time conversion.
-- `src/story/`: shot and story data.
-- `src/camera/`: deterministic per-shot camera evaluation and easing.
+- `src/story/`: legacy frame-based shot and story data.
+- `src/camera/`: camera pose types and shared deterministic easing.
+- `src/episode/`: episode contract validation and the canonical millisecond-to-frame camera adapter.
 - `src/environment/`: world presets, material variation, color shading, light direction, object layout, and grading.
 - `tests/`: automated tests for deterministic behavior and validation.
 - `.github/workflows/check.yml`: unit tests and a Blender/FFmpeg smoke test.
@@ -30,7 +31,7 @@ The environment layout is currently data only. It is not yet Three.js geometry o
 - Story requirements decide which environment objects exist in a shot.
 - Keep the visual language consistent: stylized illustration, readable silhouettes, controlled flat colors, soft directional shadows, atmospheric depth; avoid realistic PBR as the main look.
 - Keep environment, camera, character, audio, caption, and render responsibilities in separate modules.
-- Each shot owns its camera path and timing.
+- Episode camera data stays in milliseconds; compile it once through `src/episode/camera-adapter.ts` and evaluate it from integer frame timestamps. Do not independently round keyframes or accumulate time conversions.
 - Evaluate animation from integer frame numbers. The same frame and inputs must always produce the same result.
 - Do not use requestAnimationFrame, wall-clock timers, or unseeded randomness for rendered animation.
 - Use seeded variation for procedural materials and character behavior.

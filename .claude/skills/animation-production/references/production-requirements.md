@@ -93,7 +93,8 @@ Lighting:
 - story.ts: shot data and per-shot camera data.
 - camera.ts: deterministic camera pose evaluation.
 - CAMS: camera path data for each shot.
-- Each shot owns start frame, duration, cut, position, look target, FOV, roll, and transition.
+- Each shot owns its millisecond start, duration, transition, and ordered camera keyframes.
+- `src/episode/camera-adapter.ts` validates and snapshots the canonical episode camera data once, then samples it at integer frame timestamps derived from the episode FPS. Preserve millisecond keyframe times; do not independently round keyframes to frames. Shot intervals are start-inclusive and end-exclusive, and uncovered frame times are errors.
 
 ### Motion
 
