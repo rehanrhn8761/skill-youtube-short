@@ -1,72 +1,48 @@
-# Repository Guide
+# Repository rules
 
-## Goal
+## Purpose
 
-Build an automated short-animation production engine. The story determines each episode's locations, props, characters, and events. The user's reference image defines the visual language only; do not copy its exact scene into every episode.
+Build one Claude-compatible Agent Skill backed by a real, repeatable animation production engine. The intended delivery is a story-driven vertical MP4, not a storyboard or a smoke-test video.
 
-## Read before changing code
+## Before changing code
 
-1. Read this file.
-2. Read the relevant source files and tests.
-3. Check current GitHub Actions results.
-4. For library or rendering decisions, verify current official documentation first.
-5. Compare the proposed change with the production requirements supplied by the project owner.
+1. Read this file and the relevant Skill instructions.
+2. Inspect the current branch, source, tests, scripts, and workflow.
+3. Check recent CI results for the current branch.
+4. Verify official documentation when a technical choice depends on current tool behavior.
+5. Make one bounded change and define how it will be tested.
 
-Do not implement from assumptions or copy the full prompt into source comments or documentation.
+## Architecture
 
-## Current architecture
+- `.claude/skills/animation-production/`: the single production Skill and its focused requirements reference.
+- `schemas/`: machine-readable production contracts.
+- `src/episode/`: episode validation and compilation adapters.
+- `src/camera/`: deterministic camera types and interpolation.
+- `src/environment/`: procedural environment configuration and rendering data.
+- `src/story/`: story and shot structures.
+- `scripts/`: executable production and inspection commands.
+- `tests/`: automated behavior and contract tests.
+- `.github/workflows/`: CI, packaging, and render checks.
 
-- `src/core/`: frame validation and time conversion.
-- `src/story/`: legacy frame-based shot and story data.
-- `src/camera/`: camera pose types and shared deterministic easing.
-- `src/episode/`: episode contract validation and the canonical millisecond-to-frame camera adapter.
-- `src/environment/`: world presets, material variation, color shading, light direction, object layout, and grading.
-- `tests/`: automated tests for deterministic behavior and validation.
-- `.github/workflows/check.yml`: unit tests and a Blender/FFmpeg smoke test.
+The current Blender environment render is a smoke test, not the final episode renderer. Do not present it as a completed production pipeline.
 
-The environment layout is currently data only. It is not yet Three.js geometry or a finished render. The Blender environment preview is an early integration test, not the finished production renderer. Its scene is a test fixture and must not become a mandatory episode template.
+## Invariants
 
-## Production rules
+- The story decides scene content; visual references guide quality and technique, not copied scenes.
+- Episode camera times and keyframe offsets are milliseconds. Compile through `src/episode/camera-adapter.ts`; do not independently round timestamps to frames.
+- Rendered state is deterministic from frame number and seed. No wall-clock animation or unseeded randomness.
+- Keep schema, validator, runtime, tests, packaging, and Skill instructions consistent.
+- Keep modules focused and avoid duplicate sources of truth.
+- Do not add paid services, external AI models, cloud GPU dependencies, or manual editing requirements without a demonstrated need and approval.
 
-- Story requirements decide which environment objects exist in a shot.
-- Keep the visual language consistent: stylized illustration, readable silhouettes, controlled flat colors, soft directional shadows, atmospheric depth; avoid realistic PBR as the main look.
-- Keep environment, camera, character, audio, caption, and render responsibilities in separate modules.
-- Episode camera data stays in milliseconds; compile it once through `src/episode/camera-adapter.ts` and evaluate it from integer frame timestamps. Do not independently round keyframes or accumulate time conversions.
-- Evaluate animation from integer frame numbers. The same frame and inputs must always produce the same result.
-- Do not use requestAnimationFrame, wall-clock timers, or unseeded randomness for rendered animation.
-- Use seeded variation for procedural materials and character behavior.
-- Do not recreate textures or geometry on every frame; cache reusable assets.
-- Keep character feet grounded and use contact shadows to integrate 2D characters with the 3D world.
-- Treat supplied numeric visual values as starting targets. Verify them with rendered frames and measurements before calling them final.
-- Primary delivery is vertical 9:16 for YouTube Shorts, with mobile readability and Shorts UI safe areas prioritized.
-- Resolution, frame rate, duration, loudness, bitrate, caption timing, and visual-change intervals are configurable production targets, not fixed requirements. Choose them from story needs, narration timing, platform constraints, render performance, and measured output.
-- Keep `words.json` as the canonical word-level timing source when audio timing is implemented. Never fabricate timestamps.
-- Do not claim delivery targets are met until the MP4 is probed, decoded, and visually and audibly inspected.
+## Verification
 
-## Change procedure
+- Run `npm test` for code and contract changes.
+- Run the relevant script or render check.
+- Inspect actual output when changing visual or audio behavior.
+- Check CI for the exact commit.
+- Report what changed, what passed, what remains unverified, and the next step. Never invent test results or claim an uninspected MP4 is complete.
 
-1. Make one small, coherent change.
-2. Add or update tests with the change.
-3. Run `npm test`.
-4. Run the relevant render or integration check when applicable.
-5. Inspect actual output, not only metadata.
-6. Report changed files, test results, limitations, and the next step.
-7. Never claim a render, test, or workflow succeeded unless its result was checked.
+## Style
 
-## Code conventions
-
-- TypeScript modules with explicit types.
-- Descriptive names and small functions.
-- Validate external and configuration data at module boundaries.
-- Prefer deterministic pure functions for calculations.
-- Avoid duplicate sources of truth and unnecessary dependencies.
-- Keep documentation short and factual.
-- Never commit API keys, credentials, private data, or generated temporary files.
-
-## Scope boundaries
-
-- Do not rename this repository.
-- Do not add Claude API, AI video generation, diffusion models, or cloud GPU requirements without a demonstrated need and explicit approval.
-- Do not introduce manual editing steps for the project owner.
-- The owner has now explicitly requested a Claude-compatible project skill. Maintain `.claude/skills/animation-production/SKILL.md` as the operational procedure; do not create duplicate skills.
-- Do not treat a passing unit test or metadata probe as proof of visual quality.
+Keep documentation short, practical, and factual. Do not use bold formatting. Do not copy long prompts into source files. Use them to derive concise requirements and executable behavior.

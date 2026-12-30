@@ -1,87 +1,77 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFileSync, readdirSync } from "node:fs";
 
-const skill = await readFile(
-  new URL("../.claude/skills/animation-production/SKILL.md", import.meta.url),
-  "utf8",
-);
-const guidance = await readFile(
-  new URL("../CLAUDE.md", import.meta.url),
-  "utf8",
-);
-const requirements = await readFile(
-  new URL(
-    "../.claude/skills/animation-production/references/production-requirements.md",
-    import.meta.url,
-  ),
-  "utf8",
-);
+const read = (path: string) =>
+  readFileSync(new URL(path, import.meta.url), "utf8");
 
-const frontmatter = skill.match(/^---\n([\s\S]*?)\n---\n/);
-const name = frontmatter?.[1].match(/^name:\s*(.+)$/m)?.[1]?.trim();
-const description = frontmatter?.[1].match(/^description:\s*(.+)$/m)?.[1]?.trim();
+const skill = read("../.claude/skills/animation-production/SKILL.md");
+const requirements = read("../.claude/skills/animation-production/references/production-requirements.md");
+const claude = read("../CLAUDE.md");
+const agents = read("../AGENTS.md");
+const packageJson = JSON.parse(read("../package.json")) as {
+  scripts: Record<string, string>;
+};
 
-test("animation skill metadata follows the supported discovery format", () => {
-  assert.ok(frontmatter, "SKILL.md must have YAML frontmatter");
-  assert.ok(name, "Skill name is required");
-  assert.match(name, /^[a-z0-9][a-z0-9-]*$/);
+test("repository contains one discoverable production Skill", () => {
+  const directories = readdirSync(
+    new URL("../.claude/skills/", import.meta.url),
+    { withFileTypes: true },
+  ).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+
+  assert.deepEqual(directories, ["animation-production"]);
+  assert.match(skill, /^---\nname: animation-production\ndescription: .+\ncompatibility: .+\n---\n/);
+});
+
+test("Skill metadata follows Agent Skills naming and description rules", () => {
+  const frontmatter = skill.match(/^---\n([\s\S]*?)\n---\n/);
+  const name = frontmatter?.[1].match(/^name:\s*(.+)$/m)?.[1]?.trim() ?? "";
+  const description = frontmatter?.[1].match(/^description:\s*(.+)$/m)?.[1]?.trim() ?? "";
+
+  assert.match(name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   assert.ok(name.length <= 64);
-  assert.ok(!["anthropic", "claude"].some((word) => name.includes(word)));
-  assert.ok(description, "Skill description is required");
-  assert.ok(description.length <= 1024);
-  assert.doesNotMatch(description, /[<>]/);
-  assert.match(description, /YouTube Shorts/);
-  assert.match(description, /Applies when/);
-  assert.match(description, /rendering/);
+  assert.ok(description.length > 0 && description.length <= 1024);
+  assert.match(description, /Use for/);
 });
 
-test("animation skill stays within the recommended instruction length", () => {
-  assert.ok(skill.split("\n").length < 500);
+test("Skill is a short operating procedure with real repository commands", () => {
+  assert.ok(skill.split("\n").length < 100);
+  assert.match(skill, /npm test/);
+  assert.match(skill, /npm run episode:camera/);
+  assert.match(skill, /scripts\//);
+  assert.match(packageJson.scripts["episode:camera"], /inspect_episode_camera\.ts/);
+  assert.match(skill, /Do not describe it as an existing capability/);
 });
 
-test("animation skill links directly to its production requirements", () => {
-  assert.match(
-    skill,
-    /\[(?:production requirements|Production requirements)\]\(references\/production-requirements\.md\)/,
-  );
-  assert.match(requirements, /^## Contents/m);
-  for (const heading of [
-    "## Product intent and operating model",
-    "## 1. Story and visual direction",
-    "## 2. Environment",
-    "## 3. Camera and shot system",
-    "## 4. Character system",
-    "## 5. Character/environment integration",
-    "## 6. Outline and post-processing",
-    "## 7. Determinism and frame timing",
-    "## 8. Audio, word timing, and production",
-    "## 9. Quality gates",
+test("production requirements preserve the owner's adaptive creative direction", () => {
+  for (const phrase of [
+    "Indonesian is the default narration and subtitle language",
+    "45–60 seconds is a planning reference, not a limit",
+    "Do not cap duration, shots, scenes, characters, props, or effects arbitrarily",
+    "The episode's story always decides where the character is",
+    "words.json",
+    "RicksClips",
   ]) {
-    assert.ok(requirements.includes(heading), `Missing reference section: ${heading}`);
+    assert.ok(requirements.includes(phrase), "Missing requirement: " + phrase);
   }
+  assert.ok(requirements.split("\n").length < 100);
 });
 
-test("animation skill supports Claude Free without requiring Claude Code", () => {
-  assert.match(skill, /Claude Free chat/);
-  assert.match(skill, /Do not assume Claude Code/);
-  assert.match(guidance, /Claude Free use/);
+test("reference video rules guide quality without prescribing copies", () => {
+  assert.match(requirements, /Do not copy distinctive character designs/);
+  assert.match(requirements, /A reference provides techniques and quality goals, not a template/);
 });
 
-test("animation skill distinguishes production inputs from a finished MP4", () => {
-  assert.match(
-    skill,
-    /A production brief, storyboard, JSON file, or still image is not a finished animation/,
-  );
-  assert.match(
-    skill,
-    /Do not claim a rendered video exists unless an MP4 has actually been produced and checked/,
-  );
+test("root guidance has separate, non-duplicated responsibilities", () => {
+  assert.match(claude, /Read .*AGENTS\.md/);
+  assert.match(claude, /animation-production\/SKILL\.md/);
+  assert.match(agents, /## Architecture/);
+  assert.match(agents, /## Invariants/);
+  assert.doesNotMatch(claude, /Claude Free use|Production requirements/);
 });
 
-test("project documentation contains no malformed newline escape or bold formatting", () => {
-  for (const content of [skill, guidance, requirements]) {
-    assert.equal(content.includes("\\n\\n"), false);
+test("project markdown stays free of bold formatting", () => {
+  for (const content of [skill, requirements, claude, agents]) {
     assert.equal(content.includes("**"), false);
   }
 });
