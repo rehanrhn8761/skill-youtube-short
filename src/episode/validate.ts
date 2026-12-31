@@ -241,6 +241,12 @@ function validateEpisode(input: unknown): EpisodeValidation {
     for (const key of ["characterId", "pose", "expression"]) {
       if (!isString(raw[key])) add(issues, path + "." + key, "must be a non-empty string");
     }
+    if (isString(raw.pose) && !["idle", "stand", "react"].includes(raw.pose)) {
+      add(issues, path + ".pose", "must be idle, stand, or react");
+    }
+    if (isString(raw.expression) && !["neutral", "curious", "surprised", "happy"].includes(raw.expression)) {
+      add(issues, path + ".expression", "must be neutral, curious, surprised, or happy");
+    }
     if (isString(raw.characterId)) characterIds.add(raw.characterId);
     if (isString(raw.characterId) && isInteger(raw.atMs) && raw.atMs >= 0) {
       const previous = lastCharacterCueTime.get(raw.characterId);

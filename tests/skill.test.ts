@@ -66,9 +66,11 @@ test("documented commands exist in package scripts", () => {
 });
 
 test("Skill states current renderer capability without overclaiming", () => {
-  assert.match(body, /environment-and-camera preview/);
-  assert.match(body, /without characters or audio/);
-  assert.match(body, /does not yet produce a finished animated episode/);
+  assert.match(body, /procedural starter character rig/);
+  assert.match(body, /driven by `characterCues`/);
+  assert.match(body, /not the final project character design/);
+  assert.match(body, /Audio, narration, music, sound effects, captions, and final mastering are not rendered/);
+  assert.match(body, /preview is not a finished animated episode/);
   assert.match(body, /Do not claim those stages are complete/);
 });
 

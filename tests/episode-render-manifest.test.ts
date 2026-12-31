@@ -25,6 +25,10 @@ test("compiles episode geometry, materials, world lighting and camera frames", (
   assert.equal(manifest.cameraFrames[12].timeMs, 500);
   assert.equal(manifest.cameraFrames[12].position[0], 0.5);
   assert.equal(manifest.cameraFrames[23].frame, 23);
+  assert.deepEqual(manifest.characterFrames[0].characters.map((item) => item.characterId), ["main"]);
+  assert.equal(manifest.characterFrames[0].characters[0].pose, "stand");
+  assert.equal(manifest.characterFrames[12].characters[0].pose, "react");
+  assert.equal(manifest.characterFrames[12].characters[0].expression, "surprised");
 });
 
 test("render manifest is a detached immutable snapshot", () => {

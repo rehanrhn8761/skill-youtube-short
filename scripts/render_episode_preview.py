@@ -37,7 +37,7 @@ def is_finite_vector(value):
 def validate_manifest(data):
     required = (
         "episodeId", "seed", "fps", "width", "height", "frameCount",
-        "world", "environmentObjects", "cameraFrames",
+        "world", "environmentObjects", "cameraFrames", "characterFrames",
     )
     if not isinstance(data, dict) or any(key not in data for key in required):
         raise ValueError("render manifest is missing required fields")
@@ -84,6 +84,32 @@ def validate_manifest(data):
                 raise ValueError("camera " + key + " must be a finite vec3")
         if not math.isfinite(sample.get("fovDeg", float("nan"))) or not 0 < sample["fovDeg"] < 180:
             raise ValueError("camera FOV must be between 0 and 180 degrees")
+
+    if not isinstance(data["characterFrames"], list) or len(data["characterFrames"]) != data["frameCount"]:
+        raise ValueError("character frame count does not match manifest")
+    for index, sample in enumerate(data["characterFrames"]):
+        if not isinstance(sample, dict) or sample.get("frame") != index:
+            raise ValueError("character frame samples must be ordered and zero-based")
+        if not isinstance(sample.get("characters"), list):
+            raise ValueError("character frame characters must be an array")
+        character_ids = set()
+        for character in sample["characters"]:
+            if not isinstance(character, dict) or not isinstance(character.get("characterId"), str) or not character["characterId"]:
+                raise ValueError("character frame entries require a non-empty characterId")
+            if character["characterId"] in character_ids:
+                raise ValueError("character IDs must be unique within a frame")
+            character_ids.add(character["characterId"])
+            if character.get("pose") not in ("idle", "stand", "react"):
+                raise ValueError("unsupported character pose: " + str(character.get("pose")))
+            if character.get("expression") not in ("neutral", "curious", "surprised", "happy"):
+                raise ValueError("unsupported character expression: " + str(character.get("expression")))
+            if not is_finite_vector(character.get("position")):
+                raise ValueError("character position must be a finite vec3")
+            for key in ("yawDeg", "scale"):
+                if not isinstance(character.get(key), (int, float)) or not math.isfinite(character[key]):
+                    raise ValueError("character " + key + " must be finite")
+            if character["scale"] <= 0:
+                raise ValueError("character scale must be positive")
 
 
 def clear_scene():
@@ -250,6 +276,70 @@ def add_wagon(item, material, accent, dark):
             add_cylinder_x("episode_" + name + "_wheel_" + side_name + "_" + end_name, (x + side * (width * 0.5 + wheel_depth * 0.35), y - height * 0.20, z + end * depth * 0.31), wheel_radius, wheel_depth, dark)
     for side, suffix in ((-1, "a"), (1, "b")):
         add_box("episode_" + name + "_handle_" + suffix, (x + side * width * 0.23, y - height * 0.02, z + depth * 0.86), (width * 0.06, height * 0.06, depth * 0.72), accent)
+
+
+def add_character_sphere(name, parent, location, scale, material):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12)
+    obj = bpy.context.object
+    obj.name = name
+    obj.parent = parent
+    obj.location = location
+    obj.scale = scale
+    obj.data.materials.append(material)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    return obj
+
+
+def create_character(character_id, materials):
+    root = bpy.data.objects.new("episode_character_" + character_id, None)
+    bpy.context.collection.objects.link(root)
+    root.empty_display_type = "PLAIN_AXES"
+    root.hide_render = True
+
+    skin = make_material("character_skin", hex_color("#e7b08c"), 0.78, materials)
+    shirt = make_material("character_shirt", hex_color("#39877f"), 0.86, materials)
+    trousers = make_material("character_trousers", hex_color("#35455d"), 0.88, materials)
+    features = make_material("character_features", hex_color("#252c36"), 0.72, materials)
+    rig = {
+        "root": root,
+        "head": add_character_sphere("character_head", root, (0.0, 1.55, 0.0), (0.36, 0.39, 0.32), skin),
+        "body": add_character_sphere("character_body", root, (0.0, 1.0, 0.0), (0.31, 0.45, 0.22), shirt),
+        "leftArm": add_character_sphere("character_left_arm", root, (-0.4, 1.0, 0.0), (0.12, 0.34, 0.13), shirt),
+        "rightArm": add_character_sphere("character_right_arm", root, (0.4, 1.0, 0.0), (0.12, 0.34, 0.13), shirt),
+        "leftLeg": add_character_sphere("character_left_leg", root, (-0.14, 0.43, 0.0), (0.14, 0.38, 0.16), trousers),
+        "rightLeg": add_character_sphere("character_right_leg", root, (0.14, 0.43, 0.0), (0.14, 0.38, 0.16), trousers),
+        "leftEye": add_character_sphere("character_left_eye", root, (-0.13, 1.61, 0.29), (0.045, 0.055, 0.035), features),
+        "rightEye": add_character_sphere("character_right_eye", root, (0.13, 1.61, 0.29), (0.045, 0.055, 0.035), features),
+        "mouth": add_character_sphere("character_mouth", root, (0.0, 1.43, 0.30), (0.09, 0.025, 0.025), features),
+    }
+    return rig
+
+
+def apply_character_state(rig, state):
+    root = rig["root"]
+    root.location = state["position"]
+    root.rotation_euler = (0.0, math.radians(state["yawDeg"]), 0.0)
+    root.scale = (state["scale"],) * 3
+    root.hide_render = False
+
+    reacting = state["pose"] == "react"
+    arm_y = 1.22 if reacting else 1.0
+    rig["leftArm"].location = (-0.4, arm_y, 0.02 if reacting else 0.0)
+    rig["rightArm"].location = (0.4, arm_y, 0.02 if reacting else 0.0)
+    rig["leftArm"].rotation_euler = (0.0, 0.0, math.radians(reacting * 42))
+    rig["rightArm"].rotation_euler = (0.0, 0.0, math.radians(reacting * -42))
+
+    expression = state["expression"]
+    eye_height = 0.085 if expression == "surprised" else 0.055
+    rig["leftEye"].scale = (0.045, eye_height, 0.035)
+    rig["rightEye"].scale = (0.045, eye_height, 0.035)
+    rig["mouth"].scale = (
+        (0.055, 0.075, 0.025) if expression == "surprised"
+        else (0.09, 0.035, 0.025) if expression == "happy"
+        else (0.07, 0.025, 0.025) if expression == "curious"
+        else (0.075, 0.02, 0.025)
+    )
 
 
 def add_environment_object(item, seed, materials):
@@ -431,12 +521,28 @@ def render(data, output_dir, scale):
     materials = {}
     for item in data["environmentObjects"]:
         add_environment_object(item, data["seed"], materials)
+    character_ids = {
+        character["characterId"]
+        for sample in data["characterFrames"]
+        for character in sample["characters"]
+    }
+    character_rigs = {
+        character_id: create_character(character_id, materials)
+        for character_id in sorted(character_ids)
+    }
     scene, camera = configure_scene(data, output_dir, scale)
-    for sample in data["cameraFrames"]:
-        set_camera_pose(camera, sample)
-        scene.frame_set(sample["frame"] + 1)
+    for camera_sample, character_sample in zip(data["cameraFrames"], data["characterFrames"]):
+        set_camera_pose(camera, camera_sample)
+        scene.frame_set(camera_sample["frame"] + 1)
+        active_characters = set()
+        for state in character_sample["characters"]:
+            character_id = state["characterId"]
+            apply_character_state(character_rigs[character_id], state)
+            active_characters.add(character_id)
+        for character_id, rig in character_rigs.items():
+            rig["root"].hide_render = character_id not in active_characters
         bpy.context.view_layer.update()
-        scene.render.filepath = os.path.join(output_dir, "frame_{:06d}.png".format(sample["frame"] + 1))
+        scene.render.filepath = os.path.join(output_dir, "frame_{:06d}.png".format(camera_sample["frame"] + 1))
         bpy.ops.render.render(write_still=True)
 
 

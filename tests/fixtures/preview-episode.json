@@ -48,15 +48,40 @@
           "rollDeg": 0
         }
       ],
-      "action": "The camera reveals a crate in the environment.",
+      "action": "The character notices a crate in the environment.",
       "environmentObjectIds": [
         "ground",
         "story-prop"
       ],
-      "characterIds": []
+      "characterIds": [
+        "main"
+      ]
     }
   ],
-  "characterCues": [],
+  "characterCues": [
+    {
+      "atMs": 0,
+      "characterId": "main",
+      "pose": "stand",
+      "expression": "curious",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "atMs": 500,
+      "characterId": "main",
+      "pose": "react",
+      "expression": "surprised",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
   "audioCues": [],
   "captionCues": [],
   "environmentObjects": [

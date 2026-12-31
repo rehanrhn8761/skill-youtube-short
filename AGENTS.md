@@ -24,7 +24,7 @@ Build one Claude-compatible Agent Skill backed by a repeatable animation product
 - `tests/`: unit, contract, and preview-manifest tests.
 - `.github/workflows/`: tests, Skill packaging, and Blender preview integration.
 
-The Blender preview renders geometry selected from episode environment objects. World settings, material variation, camera poses, and grading are compiled by TypeScript before Blender receives the render manifest. Character animation and audio/caption composition are not yet connected.
+The Blender preview renders geometry selected from episode environment objects and a procedural starter character rig driven by per-frame character cues. World settings, material variation, camera poses, character states, and grading are compiled by TypeScript before Blender receives the render manifest. Audio/caption composition is not yet connected.
 
 ## Invariants
 

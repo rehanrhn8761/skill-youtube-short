@@ -221,3 +221,12 @@ test("rejects duplicate or out-of-order character cue times for one identity", (
       issue.message === "must be strictly increasing for each character",
   ));
 });
+
+test("rejects character poses and expressions unsupported by the preview rig", () => {
+  const episode = validEpisode();
+  episode.characterCues[0].pose = "run";
+  episode.characterCues[0].expression = "confused";
+  const issues = validateEpisode(episode).issues;
+  assert.ok(issues.some((issue) => issue.path === "$.characterCues[0].pose"));
+  assert.ok(issues.some((issue) => issue.path === "$.characterCues[0].expression"));
+});
