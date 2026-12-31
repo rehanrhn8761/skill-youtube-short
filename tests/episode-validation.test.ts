@@ -61,6 +61,14 @@ test("accepts a complete episode with millisecond timeline data", () => {
   assert.deepEqual(result.issues, []);
 });
 
+test("rejects environment kinds without renderer geometry", () => {
+  const episode = validEpisode();
+  episode.environmentObjects[0].kind = "story-specific-unlisted-object";
+  assert.ok(validateEpisode(episode).issues.some((issue) =>
+    issue.path === "$.environmentObjects[0].kind" &&
+    issue.message === "must be a supported environment kind"));
+});
+
 test("rejects non-integer frame rates instead of coercing strings", () => {
   const episode = validEpisode();
   (episode as { fps: unknown }).fps = "30";

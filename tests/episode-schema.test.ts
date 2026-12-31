@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { ENVIRONMENT_GEOMETRY } from "../src/environment/build.ts";
 import { readFileSync } from "node:fs";
 
 const schema = JSON.parse(
@@ -72,6 +73,11 @@ test("all timeline event definitions use millisecond fields", () => {
       assert.ok(schema.$defs[name].required?.includes(field), name + "." + field);
     }
   }
+});
+
+test("environment kind schema matches runtime catalog", () => {
+  const kind = schema.$defs.environmentObject.properties?.kind as { enum?: string[] };
+  assert.deepEqual([...(kind.enum ?? [])].sort(), Object.keys(ENVIRONMENT_GEOMETRY).sort());
 });
 
 test("world time-of-day settings are optional but constrained", () => {

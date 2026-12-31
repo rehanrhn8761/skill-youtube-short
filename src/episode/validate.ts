@@ -1,3 +1,5 @@
+import { ENVIRONMENT_GEOMETRY } from "../environment/build.ts";
+
 export type EpisodeIssue = {
   path: string;
   message: string;
@@ -161,7 +163,11 @@ function validateEpisode(input: unknown): EpisodeValidation {
     if (!isString(raw.id)) add(issues, path + ".id", "must be a non-empty string");
     else if (envIds.has(raw.id)) add(issues, path + ".id", "must be unique");
     else envIds.add(raw.id);
-    if (!isString(raw.kind)) add(issues, path + ".kind", "must be a non-empty string");
+    if (!isString(raw.kind)) {
+      add(issues, path + ".kind", "must be a non-empty string");
+    } else if (!Object.hasOwn(ENVIRONMENT_GEOMETRY, raw.kind)) {
+      add(issues, path + ".kind", "must be a supported environment kind");
+    }
     if (!isString(raw.material)) add(issues, path + ".material", "must be a non-empty string");
     validateVector(raw.position, path + ".position", issues);
     if (!isVec3(raw.size) || raw.size.some((part) => part <= 0)) {

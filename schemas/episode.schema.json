@@ -355,8 +355,28 @@
           "minLength": 1
         },
         "kind": {
-          "type": "string",
-          "minLength": 1
+          "enum": [
+            "barrel",
+            "brick-facade",
+            "building",
+            "cobblestone-road",
+            "crate",
+            "fence",
+            "grass",
+            "ground",
+            "hitching-rail",
+            "lamp",
+            "roof",
+            "stone-wall",
+            "telegraph-pole",
+            "trough",
+            "wagon",
+            "water",
+            "water-tower",
+            "well",
+            "wooden-deck",
+            "wooden-structure"
+          ]
         },
         "position": {
           "$ref": "#/$defs/vec3"

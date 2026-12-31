@@ -29,7 +29,7 @@ test("Skill is a short operating procedure with real executable commands", () =>
   assert.match(skill, /npm run episode:camera/);
   assert.match(skill, /npm run episode:preview/);
   assert.match(packageJson.scripts["episode:preview"], /render_episode_preview\.ts/);
-  assert.match(skill, /material families, seeded color variation, day\/golden-hour world settings/);
+  assert.match(skill, /material families, seeded color variation, day\/golden-hour world settings/i);
   assert.match(skill, /does not yet render characters, narration, music, sound effects, or captions/);
 });
 

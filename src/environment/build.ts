@@ -1,4 +1,5 @@
 export type EnvironmentObjectKind =
+  | "ground"
   | "building"
   | "cobblestone-road"
   | "barrel"
@@ -37,12 +38,12 @@ export type EnvironmentGeometry =
   | "wall"
   | "facade"
   | "roof"
-  | "structure"
-  | "box";
+  | "structure";
 
 export const ENVIRONMENT_GEOMETRY: Readonly<
   Record<EnvironmentObjectKind, EnvironmentGeometry>
 > = {
+  ground: "surface",
   building: "building",
   "cobblestone-road": "paved-surface",
   barrel: "barrel",
@@ -65,7 +66,8 @@ export const ENVIRONMENT_GEOMETRY: Readonly<
 };
 
 export function resolveEnvironmentGeometry(kind: string): EnvironmentGeometry {
-  return Object.hasOwn(ENVIRONMENT_GEOMETRY, kind)
-    ? ENVIRONMENT_GEOMETRY[kind as EnvironmentObjectKind]
-    : "box";
+  if (!Object.hasOwn(ENVIRONMENT_GEOMETRY, kind)) {
+    throw new RangeError("unsupported environment object kind: " + kind);
+  }
+  return ENVIRONMENT_GEOMETRY[kind as EnvironmentObjectKind];
 }

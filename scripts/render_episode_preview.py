@@ -13,7 +13,7 @@ from mathutils import Quaternion, Vector
 GEOMETRIES = {
     "building", "paved-surface", "barrel", "crate", "wagon", "trough",
     "rail", "tower", "lamp", "well", "pole", "fence", "planked-surface",
-    "surface", "wall", "facade", "roof", "structure", "box",
+    "surface", "wall", "facade", "roof", "structure",
 }
 
 
@@ -327,7 +327,7 @@ def add_environment_object(item, seed, materials):
         add_gable_roof("episode_" + name, (x, y, z), width, depth, height, material)
     elif geometry == "surface":
         add_box("episode_" + name, (x, y, z), (width, max(0.025, height), depth), material)
-    elif geometry in ("wall", "structure", "box"):
+    elif geometry in ("wall", "structure"):
         add_box("episode_" + name, (x, y, z), (width, height, depth), material, min(width, height, depth) * 0.025)
     else:
         raise ValueError("unsupported environment geometry: " + str(geometry))
@@ -351,16 +351,29 @@ def set_camera_pose(camera, sample):
 
 
 def configure_grade(scene, saturation):
+    if hasattr(scene, "compositing_node_group"):
+        tree = bpy.data.node_groups.new("episode_color_grade", "CompositorNodeTree")
+        scene.compositing_node_group = tree
+        tree.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        render_layers = tree.nodes.new("CompositorNodeRLayers")
+        hue_saturation = tree.nodes.new("CompositorNodeHueSat")
+        hue_saturation.inputs["Saturation"].default_value = saturation
+        group_output = tree.nodes.new("NodeGroupOutput")
+        tree.links.new(render_layers.outputs["Image"], hue_saturation.inputs["Image"])
+        tree.links.new(hue_saturation.outputs["Image"], group_output.inputs["Image"])
+        return
+
+    if not hasattr(scene, "node_tree"):
+        raise RuntimeError("Blender exposes no supported compositor API")
     scene.use_nodes = True
-    nodes = scene.node_tree.nodes
-    nodes.clear()
-    render_layers = nodes.new("CompositorNodeRLayers")
-    hue_saturation = nodes.new("CompositorNodeHueSat")
+    tree = scene.node_tree
+    tree.nodes.clear()
+    render_layers = tree.nodes.new("CompositorNodeRLayers")
+    hue_saturation = tree.nodes.new("CompositorNodeHueSat")
     hue_saturation.inputs["Saturation"].default_value = saturation
-    composite = nodes.new("CompositorNodeComposite")
-    links = scene.node_tree.links
-    links.new(render_layers.outputs["Image"], hue_saturation.inputs["Image"])
-    links.new(hue_saturation.outputs["Image"], composite.inputs["Image"])
+    composite = tree.nodes.new("CompositorNodeComposite")
+    tree.links.new(render_layers.outputs["Image"], hue_saturation.inputs["Image"])
+    tree.links.new(hue_saturation.outputs["Image"], composite.inputs["Image"])
 
 
 def configure_scene(data, output_dir, scale):

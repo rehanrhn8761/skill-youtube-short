@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { ENVIRONMENT_GEOMETRY, resolveEnvironmentGeometry } from "../src/environment/build.ts";
 import type { EnvironmentObjectKind } from "../src/environment/build.ts";
 import { createWorldConfig } from "../src/environment/world.ts";
@@ -43,7 +44,7 @@ test("sun direction is derived from world sun angles", () => {
 
 test("every supported environment kind resolves to renderer geometry", () => {
   const supportedKinds: EnvironmentObjectKind[] = [
-    "building", "cobblestone-road", "barrel", "crate", "wagon", "trough",
+    "ground", "building", "cobblestone-road", "barrel", "crate", "wagon", "trough",
     "hitching-rail", "water-tower", "lamp", "well", "telegraph-pole",
     "fence", "wooden-deck", "grass", "stone-wall", "brick-facade",
     "roof", "wooden-structure", "water",
@@ -52,7 +53,13 @@ test("every supported environment kind resolves to renderer geometry", () => {
   for (const kind of supportedKinds) {
     assert.equal(typeof resolveEnvironmentGeometry(kind), "string");
   }
-  assert.equal(resolveEnvironmentGeometry("story-specific-unlisted-object"), "box");
+  assert.equal(resolveEnvironmentGeometry("ground"), "surface");
+  assert.throws(() => resolveEnvironmentGeometry("story-specific-unlisted-object"), /unsupported environment object kind/);
+  const renderer = readFileSync(new URL("../scripts/render_episode_preview.py", import.meta.url), "utf8");
+  const geometryBlock = renderer.match(/GEOMETRIES\s*=\s*\{([^}]+)\}/);
+  assert.ok(geometryBlock);
+  const rendererGeometries = [...geometryBlock[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]).sort();
+  assert.deepEqual(rendererGeometries, [...new Set(Object.values(ENVIRONMENT_GEOMETRY))].sort());
 });
 
 test("grade presets remain explicit for render compilation", () => {
