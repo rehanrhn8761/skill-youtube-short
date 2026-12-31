@@ -303,15 +303,15 @@ def create_character(character_id, materials):
     features = make_material("character_features", hex_color("#252c36"), 0.72, materials)
     rig = {
         "root": root,
-        "head": add_character_sphere("character_head", root, (0.0, 1.55, 0.0), (0.36, 0.39, 0.32), skin),
-        "body": add_character_sphere("character_body", root, (0.0, 1.0, 0.0), (0.31, 0.45, 0.22), shirt),
-        "leftArm": add_character_sphere("character_left_arm", root, (-0.4, 1.0, 0.0), (0.12, 0.34, 0.13), shirt),
-        "rightArm": add_character_sphere("character_right_arm", root, (0.4, 1.0, 0.0), (0.12, 0.34, 0.13), shirt),
-        "leftLeg": add_character_sphere("character_left_leg", root, (-0.14, 0.43, 0.0), (0.14, 0.38, 0.16), trousers),
-        "rightLeg": add_character_sphere("character_right_leg", root, (0.14, 0.43, 0.0), (0.14, 0.38, 0.16), trousers),
-        "leftEye": add_character_sphere("character_left_eye", root, (-0.13, 1.61, 0.29), (0.045, 0.055, 0.035), features),
-        "rightEye": add_character_sphere("character_right_eye", root, (0.13, 1.61, 0.29), (0.045, 0.055, 0.035), features),
-        "mouth": add_character_sphere("character_mouth", root, (0.0, 1.43, 0.30), (0.09, 0.025, 0.025), features),
+        "head": add_character_sphere("character_head", root, (0.0, -1.55, 0.0), (0.36, 0.39, 0.32), skin),
+        "body": add_character_sphere("character_body", root, (0.0, -1.0, 0.0), (0.31, 0.45, 0.22), shirt),
+        "leftArm": add_character_sphere("character_left_arm", root, (-0.4, -1.0, 0.0), (0.12, 0.34, 0.13), shirt),
+        "rightArm": add_character_sphere("character_right_arm", root, (0.4, -1.0, 0.0), (0.12, 0.34, 0.13), shirt),
+        "leftLeg": add_character_sphere("character_left_leg", root, (-0.14, -0.43, 0.0), (0.14, 0.38, 0.16), trousers),
+        "rightLeg": add_character_sphere("character_right_leg", root, (0.14, -0.43, 0.0), (0.14, 0.38, 0.16), trousers),
+        "leftEye": add_character_sphere("character_left_eye", root, (-0.13, -1.61, 0.29), (0.045, 0.055, 0.035), features),
+        "rightEye": add_character_sphere("character_right_eye", root, (0.13, -1.61, 0.29), (0.045, 0.055, 0.035), features),
+        "mouth": add_character_sphere("character_mouth", root, (0.0, -1.43, 0.30), (0.09, 0.025, 0.025), features),
     }
     return rig
 
@@ -324,7 +324,7 @@ def apply_character_state(rig, state):
     root.hide_render = False
 
     reacting = state["pose"] == "react"
-    arm_y = 1.22 if reacting else 1.0
+    arm_y = -1.22 if reacting else -1.0
     rig["leftArm"].location = (-0.4, arm_y, 0.02 if reacting else 0.0)
     rig["rightArm"].location = (0.4, arm_y, 0.02 if reacting else 0.0)
     rig["leftArm"].rotation_euler = (0.0, 0.0, math.radians(reacting * 42))
