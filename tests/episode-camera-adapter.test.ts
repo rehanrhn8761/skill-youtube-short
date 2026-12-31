@@ -108,19 +108,28 @@ test("holds the first and last keyframe outside their keyed intervals", () => {
   assert.equal(evaluateEpisodeCamera(timeline, 29).position[0], 9);
 });
 
-test("uses frame timestamps without rounding shot boundaries", () => {
-  const timeline = compileEpisodeCamera(makeEpisode({
-    startMs: 100,
-    shotDurationMs: 900,
+test("uses exact millisecond shot boundaries without frame rounding", () => {
+  const episode = makeEpisode({
+    startMs: 0,
+    shotDurationMs: 100,
     camera: [keyframe(0, 7)],
-  }));
+  });
+  episode.shots.push({
+    id: "shot-02",
+    startMs: 100,
+    durationMs: 900,
+    transition: { kind: "cut", durationMs: 0 },
+    camera: [keyframe(0, 20)],
+  });
 
-  assert.throws(() => evaluateEpisodeCamera(timeline, 2), /no camera shot covers/);
-  assert.equal(evaluateEpisodeCamera(timeline, 3).position[0], 7);
+  const timeline = compileEpisodeCamera(episode);
+  assert.equal(evaluateEpisodeCamera(timeline, 2).shotId, "shot-01");
+  assert.equal(evaluateEpisodeCamera(timeline, 3).shotId, "shot-02");
+  assert.equal(evaluateEpisodeCamera(timeline, 3).position[0], 20);
   assert.throws(() => evaluateEpisodeCamera(timeline, 30), /outside the episode duration/);
 });
 
-test("rejects frames in gaps between shots", () => {
+test("rejects gaps in the shot timeline before frame evaluation", () => {
   const episode = makeEpisode({ camera: [keyframe(0, 0)] });
   episode.shots.push({
     id: "shot-02",
@@ -131,9 +140,24 @@ test("rejects frames in gaps between shots", () => {
   });
   episode.shots[0].durationMs = 250;
 
-  const timeline = compileEpisodeCamera(episode);
-  assert.throws(() => evaluateEpisodeCamera(timeline, 10), /no camera shot covers/);
-  assert.equal(evaluateEpisodeCamera(timeline, 15).shotId, "shot-02");
+  assert.throws(
+    () => compileEpisodeCamera(episode),
+    /shot timeline cannot contain gaps/,
+  );
+});
+
+test("requires the first shot to start at zero and the final shot to cover episode end", () => {
+  const leadingGap = makeEpisode({ startMs: 100, shotDurationMs: 900 });
+  assert.throws(
+    () => compileEpisodeCamera(leadingGap),
+    /shot timeline cannot contain gaps/,
+  );
+
+  const trailingGap = makeEpisode({ shotDurationMs: 900 });
+  assert.throws(
+    () => compileEpisodeCamera(trailingGap),
+    /shot timeline must end at episode durationMs/,
+  );
 });
 
 test("rejects invalid episodes and invalid frame indices", () => {

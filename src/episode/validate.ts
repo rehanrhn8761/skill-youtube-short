@@ -109,7 +109,11 @@ function validateEpisode(input: unknown): EpisodeValidation {
     if (isInteger(start) && isInteger(length) && start >= 0 && length > 0) {
       const end = start + length;
       if (end > duration) add(issues, path, "extends beyond episode duration");
-      if (start < previousShotEnd) add(issues, path + ".startMs", "overlaps or is out of order");
+      if (start < previousShotEnd) {
+        add(issues, path + ".startMs", "overlaps or is out of order");
+      } else if (start > previousShotEnd) {
+        add(issues, path + ".startMs", "shot timeline cannot contain gaps");
+      }
       previousShotEnd = end;
     }
     if (!isObject(raw.transition)) add(issues, path + ".transition", "must be an object");
@@ -152,6 +156,10 @@ function validateEpisode(input: unknown): EpisodeValidation {
       });
     }
   });
+
+  if (shots.length > 0 && previousShotEnd < duration) {
+    add(issues, "$.shots", "shot timeline must end at episode durationMs");
+  }
 
   const env = Array.isArray(input.environmentObjects) ? input.environmentObjects : [];
   const envIds = new Set<string>();

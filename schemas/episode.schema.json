@@ -397,5 +397,6 @@
         }
       }
     }
-  }
+  },
+  "$comment": "This schema validates episode structure. Cross-record timeline coverage and ordering invariants are enforced by src/episode/validate.ts."
 }

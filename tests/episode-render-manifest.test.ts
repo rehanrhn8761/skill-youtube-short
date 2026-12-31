@@ -76,7 +76,7 @@ test("rejects an episode with an uncovered render frame", () => {
 
   assert.throws(
     () => compileEpisodeRenderManifest(episode),
-    /no camera shot covers frame/,
+    /shot timeline must end at episode durationMs/,
   );
 });
 

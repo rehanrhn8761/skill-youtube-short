@@ -20,6 +20,11 @@ test("episode contract is a strict JSON Schema 2020-12 object", () => {
   assert.equal(schema.additionalProperties, false);
 });
 
+test("schema delegates cross-record timeline invariants to the semantic validator", () => {
+  assert.match(schema.$comment, /Cross-record timeline coverage and ordering/);
+  assert.match(schema.$comment, /src\/episode\/validate\.ts/);
+});
+
 test("episode contract keeps mobile output and words.json canonical", () => {
   assert.equal(schema.properties.width.const, 1080);
   assert.equal(schema.properties.height.const, 1920);
