@@ -12,7 +12,7 @@ Create the project's character identity independently. User-supplied character a
 
 Do not recreate a recognizable visual identity by combining a similar set or staging, palette, caption typography/layout/animation, and audio arrangement. Treat these as independent design decisions, not a bundle to reproduce.
 
-Before production, compare the proposed concept and title, story outline, character design, scene and shot plan, environment, captions, and audio against the available references. Revise recognizable similarities, including similarities created by a combination of otherwise generic elements. If the reference material is unavailable for inspection, state that the comparison is incomplete; do not claim originality has been verified. Automated tests can check that this policy exists, but they cannot prove creative originality.
+Before production, perform a similarity review: compare the proposed concept and title, story outline, character design, scene and shot plan, environment, captions, and audio against the available references. Revise recognizable similarities, including similarities created by a combination of otherwise generic elements. If the reference material is unavailable for inspection, state that the comparison is incomplete; do not claim originality has been verified. Automated tests can check that this policy exists, but they cannot prove creative originality.
 
 ## Story
 
