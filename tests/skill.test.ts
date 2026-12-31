@@ -72,11 +72,28 @@ test("Skill states current renderer capability without overclaiming", () => {
   assert.match(body, /Do not claim those stages are complete/);
 });
 
-test("Skill connects supplied references to production decisions", () => {
-  assert.match(body, /supplied character images as design references/);
-  assert.match(body, /RicksClips as a quality reference/);
+test("Skill applies originality review before creative production", () => {
+  assert.match(body, /originality gate/i);
+  assert.match(body, /develop.*independently/i);
+  assert.match(body, /recognizable similarities/i);
+  assert.match(body, /do not report an unperformed review as passed/i);
+});
+
+test("production requirements prohibit recognizable imitation", () => {
+  assert.match(requirements, /## Originality gate/);
+  assert.match(requirements, /You see/);
+  assert.match(requirements, /same ordered sequence/i);
+  assert.match(requirements, /character design/i);
+  assert.match(requirements, /caption typography/i);
+  assert.match(requirements, /audio motif/i);
+  assert.match(requirements, /similarity review/i);
+  assert.match(requirements, /Automated tests.*cannot prove creative originality/i);
+});
+
+test("Skill connects supplied references to independent production decisions", () => {
+  assert.match(body, /supplied character images.*project-character input/);
   assert.match(body, /episode story determines the scene and setting/);
-  assert.match(body, /Do not reproduce distinctive designs/);
+  assert.match(body, /never use a character from a reference video as a design target/);
   assert.ok(requirements.includes("words.json"));
 });
 
@@ -85,6 +102,7 @@ test("repository guidance has separate entry, architecture, and procedure roles"
   assert.match(claude, /animation-production\/SKILL\.md/);
   assert.match(agents, /## Architecture/);
   assert.match(agents, /## Invariants/);
+  assert.match(agents, /mandatory originality gate/);
 });
 
 test("project markdown remains free of bold formatting", () => {

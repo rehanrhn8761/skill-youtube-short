@@ -28,7 +28,7 @@ The Blender preview renders geometry selected from episode environment objects. 
 
 ## Invariants
 
-- Story data decides scene content. Video references guide technique and quality, not copied scenes or distinctive designs.
+- Story data decides scene content. Apply the mandatory originality gate in `.claude/skills/animation-production/references/production-requirements.md`; references may guide broad craft principles but never provide a creative template.
 - Episode camera times and keyframe offsets use milliseconds. Compile and evaluate them through the episode camera adapter.
 - Rendered state is derived from frame number and seed, never wall-clock time or unseeded randomness.
 - Keep schema, validator, runtime, tests, Skill packaging, and instructions consistent.

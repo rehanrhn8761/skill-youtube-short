@@ -2,6 +2,18 @@
 
 This file contains the project's production decisions and acceptance criteria. The Skill defines the agent procedure; source code and scripts perform the work.
 
+## Originality gate
+
+Original work is mandatory. References may inform broad craft principles such as clarity, pacing, expressive performance, cinematography, depth, and audio hierarchy. They are not templates or sources of creative material.
+
+Do not reproduce or closely paraphrase a reference's distinctive character design, title, script, dialogue, catchphrase or verbal pattern (including “You see…”), scene, staging, shot sequence, or audio motif. Do not retell a topic through the same ordered sequence of points, examples, explanations, and reveal. A shared factual subject is acceptable only when independently selected and developed from a different question, angle, evidence selection, narrative progression, and conclusion.
+
+Create the project's character identity independently. User-supplied character artwork may define the intended project character; it does not authorize borrowing features from a reference video. Establish the project's own silhouette, proportions, facial layout, details, palette, and rig. If the supplied design or a planned variation is recognizably close to a referenced character, redesign it.
+
+Do not recreate a recognizable visual identity by combining a similar set or staging, palette, caption typography/layout/animation, and audio arrangement. Treat these as independent design decisions, not a bundle to reproduce.
+
+Before production, compare the proposed concept and title, story outline, character design, scene and shot plan, environment, captions, and audio against the available references. Revise recognizable similarities, including similarities created by a combination of otherwise generic elements. If the reference material is unavailable for inspection, state that the comparison is incomplete; do not claim originality has been verified. Automated tests can check that this policy exists, but they cannot prove creative originality.
+
 ## Story
 
 - The story determines the setting, characters, actions, props, atmosphere, shot design, and duration.
@@ -13,8 +25,8 @@ This file contains the project's production decisions and acceptance criteria. T
 
 ## Visual direction
 
-- Maintain a recurring, simple illustrated character: predominantly white form, dark outline, readable head and body proportions, and expressive eyes, eyebrows, and mouth.
-- Supporting characters may be added when the story needs them. Preserve identity and design consistency across shots.
+- Maintain a recurring project-owned illustrated character. The user's supplied character references define the intended project identity when provided for that purpose; keep its light, simple visual direction and expressive movable facial elements without recreating a video-reference character.
+- Establish and preserve the character's own silhouette, proportions, facial geometry, details, and rig. Supporting characters may be added when the story needs them.
 - Integrate illustrated 2D characters into a dimensional, stylized 3D environment. Select cutout, layered 2D rig, or 3D elements according to the required movement, camera angle, and interaction.
 - Use clear silhouettes, controlled color, intentional lighting, depth, contact shadows, and mobile-readable details.
 - Build the environment from the episode's actual setting. Do not reuse a reference video's location, set layout, or props by default.
@@ -32,9 +44,7 @@ This file contains the project's production decisions and acceptance criteria. T
 
 ## Video references
 
-Use the supplied videos, including the RicksClips examples and the user's additional reference video, as studies of storytelling, visual clarity, expressive performance, shot rhythm, camera movement, and production quality.
-
-Do not copy distinctive character designs, scripts, dialogue, exact shot sequences, environments, staging, or sound arrangements. A reference provides techniques and quality goals, not a template. The episode's story always decides where the character is and what exists in the scene.
+Use the supplied videos, including the RicksClips examples and the user's additional reference video, only to study broad storytelling, visual clarity, expressive performance, shot rhythm, camera movement, and production quality. Apply the originality gate above to every reference and every episode.
 
 ## Audio and captions
 
