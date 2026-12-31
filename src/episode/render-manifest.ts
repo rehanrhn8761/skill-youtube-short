@@ -41,6 +41,7 @@ interface EpisodeRenderSource {
   durationMs: number;
   world?: { timeOfDay: TimeOfDay };
   environmentObjects: readonly SourceEnvironmentObject[];
+  characterCues: readonly SourceCharacterCue[];
 }
 
 export interface EpisodeRenderCameraFrame {
@@ -69,6 +70,31 @@ export interface EpisodeRenderEnvironmentObject {
   layer?: "foreground" | "midground" | "background";
 }
 
+export interface EpisodeRenderCharacter {
+  characterId: string;
+  pose: string;
+  expression: string;
+  position: Vec3;
+  yawDeg: number;
+  scale: number;
+}
+
+export interface EpisodeRenderCharacterFrame {
+  frame: number;
+  timeMs: number;
+  characters: readonly EpisodeRenderCharacter[];
+}
+
+interface SourceCharacterCue {
+  atMs: number;
+  characterId: string;
+  pose: string;
+  expression: string;
+  position: Vec3;
+  yawDeg?: number;
+  scale?: number;
+}
+
 export interface EpisodeRenderWorld {
   timeOfDay: TimeOfDay;
   backgroundColor: string;
@@ -91,6 +117,7 @@ export interface EpisodeRenderManifest {
   world: EpisodeRenderWorld;
   environmentObjects: readonly EpisodeRenderEnvironmentObject[];
   cameraFrames: readonly EpisodeRenderCameraFrame[];
+  characterFrames: readonly EpisodeRenderCharacterFrame[];
 }
 
 function copyVector(value: Vec3): Vec3 {
@@ -105,6 +132,70 @@ function variedMaterialColor(baseColor: string, variation: number): string {
     g: color.g * scale,
     b: color.b * scale,
   });
+}
+
+function compileCharacterFrames(
+  cues: readonly SourceCharacterCue[],
+  frameCount: number,
+  fps: number,
+): readonly EpisodeRenderCharacterFrame[] {
+  const grouped = new Map<string, SourceCharacterCue[]>();
+  for (const cue of cues) {
+    const group = grouped.get(cue.characterId) ?? [];
+    group.push(cue);
+    grouped.set(cue.characterId, group);
+  }
+
+  const ordered = new Map<string, SourceCharacterCue[]>();
+  for (const [characterId, group] of grouped) {
+    ordered.set(characterId, [...group].sort((a, b) => a.atMs - b.atMs));
+  }
+
+  return Object.freeze(Array.from({ length: frameCount }, (_, frame) => {
+    const timeMs = (frame * 1000) / fps;
+    const characters: EpisodeRenderCharacter[] = [];
+
+    for (const [characterId, cuesForCharacter] of ordered) {
+      let currentIndex = -1;
+      for (let index = 0; index < cuesForCharacter.length; index++) {
+        if (cuesForCharacter[index].atMs <= timeMs) currentIndex = index;
+        else break;
+      }
+      if (currentIndex < 0) continue;
+
+      const current = cuesForCharacter[currentIndex];
+      const next = cuesForCharacter[currentIndex + 1];
+      let position = current.position;
+      let yawDeg = current.yawDeg ?? 0;
+      let scale = current.scale ?? 1;
+
+      if (next && next.atMs > current.atMs) {
+        const amount = Math.max(0, Math.min(1, (timeMs - current.atMs) / (next.atMs - current.atMs)));
+        position = [
+          current.position[0] + (next.position[0] - current.position[0]) * amount,
+          current.position[1] + (next.position[1] - current.position[1]) * amount,
+          current.position[2] + (next.position[2] - current.position[2]) * amount,
+        ];
+        yawDeg += ((next.yawDeg ?? 0) - yawDeg) * amount;
+        scale += ((next.scale ?? 1) - scale) * amount;
+      }
+
+      characters.push(Object.freeze({
+        characterId,
+        pose: current.pose,
+        expression: current.expression,
+        position: copyVector(position as Vec3),
+        yawDeg,
+        scale,
+      }));
+    }
+
+    return Object.freeze({
+      frame,
+      timeMs,
+      characters: Object.freeze(characters),
+    });
+  }));
 }
 
 export function compileEpisodeRenderManifest(
@@ -185,5 +276,10 @@ export function compileEpisodeRenderManifest(
     }),
     environmentObjects: Object.freeze(environmentObjects),
     cameraFrames: Object.freeze(cameraFrames),
+    characterFrames: compileCharacterFrames(
+      source.characterCues ?? [],
+      frameCount,
+      source.fps,
+    ),
   });
 }

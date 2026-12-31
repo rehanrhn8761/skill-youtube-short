@@ -174,3 +174,22 @@ test("accepts day and golden-hour world settings and rejects unknown presets", (
     (issue) => issue.path === "$.world",
   ));
 });
+
+test("rejects duplicate or out-of-order character cue times for one identity", () => {
+  const episode = validEpisode();
+  episode.characterCues.push({
+    ...episode.characterCues[0],
+    atMs: 1000,
+    position: [1, 0, 0],
+  });
+  episode.characterCues.push({
+    ...episode.characterCues[0],
+    atMs: 1000,
+    position: [2, 0, 0],
+  });
+
+  assert.ok(validateEpisode(episode).issues.some(
+    (issue) => issue.path === "$.characterCues[2].atMs" &&
+      issue.message === "must be strictly increasing for each character",
+  ));
+});

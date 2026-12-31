@@ -179,6 +179,7 @@ function validateEpisode(input: unknown): EpisodeValidation {
   });
 
   const characterCues = Array.isArray(input.characterCues) ? input.characterCues : [];
+  const lastCharacterCueTime = new Map<string, number>();
   characterCues.forEach((raw, index) => {
     const path = "$.characterCues[" + index + "]";
     if (!isObject(raw)) { add(issues, path, "must be an object"); return; }
@@ -187,6 +188,13 @@ function validateEpisode(input: unknown): EpisodeValidation {
     if (!isInteger(raw.atMs) || raw.atMs < 0 || raw.atMs > duration) add(issues, path + ".atMs", "must fall within episode duration");
     for (const key of ["characterId", "pose", "expression"]) {
       if (!isString(raw[key])) add(issues, path + "." + key, "must be a non-empty string");
+    }
+    if (isString(raw.characterId) && isInteger(raw.atMs) && raw.atMs >= 0) {
+      const previous = lastCharacterCueTime.get(raw.characterId);
+      if (previous !== undefined && raw.atMs <= previous) {
+        add(issues, path + ".atMs", "must be strictly increasing for each character");
+      }
+      lastCharacterCueTime.set(raw.characterId, raw.atMs);
     }
     validateVector(raw.position, path + ".position", issues);
     if (raw.yawDeg !== undefined && !isFiniteNumber(raw.yawDeg)) add(issues, path + ".yawDeg", "must be finite");

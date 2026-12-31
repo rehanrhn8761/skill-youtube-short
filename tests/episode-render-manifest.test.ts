@@ -89,3 +89,62 @@ test("rejects malformed episode data before producing a manifest", () => {
     /Cannot compile camera timeline from invalid episode/,
   );
 });
+
+test("compiles character cues into deterministic per-frame states", () => {
+  const episode = JSON.parse(JSON.stringify(fixture));
+  episode.characterCues = [
+    {
+      atMs: 0,
+      characterId: "main",
+      pose: "idle",
+      expression: "curious",
+      position: [0, 0, 0],
+    },
+    {
+      atMs: 1000,
+      characterId: "main",
+      pose: "idle",
+      expression: "surprised",
+      position: [2, 0, 0],
+      yawDeg: 90,
+      scale: 1.5,
+    },
+  ];
+
+  const manifest = compileEpisodeRenderManifest(episode);
+  assert.equal(manifest.characterFrames.length, manifest.frameCount);
+  assert.deepEqual(manifest.characterFrames[0].characters[0].position, [0, 0, 0]);
+  assert.equal(manifest.characterFrames[0].characters[0].expression, "curious");
+  assert.deepEqual(manifest.characterFrames[12].characters[0].position, [1, 0, 0]);
+  assert.equal(manifest.characterFrames[12].characters[0].yawDeg, 45);
+  assert.equal(manifest.characterFrames[12].characters[0].scale, 1.25);
+  assert.equal(manifest.characterFrames[23].characters[0].expression, "surprised");
+  assert.deepEqual(manifest.characterFrames[23].characters[0].position, [23 / 12, 0, 0]);
+});
+
+test("character cues remain absent before the first cue and are isolated by identity", () => {
+  const episode = JSON.parse(JSON.stringify(fixture));
+  episode.characterCues = [
+    {
+      atMs: 500,
+      characterId: "main",
+      pose: "idle",
+      expression: "neutral",
+      position: [0, 0, 0],
+    },
+    {
+      atMs: 0,
+      characterId: "support",
+      pose: "idle",
+      expression: "happy",
+      position: [1, 0, 0],
+    },
+  ];
+
+  const manifest = compileEpisodeRenderManifest(episode);
+  assert.deepEqual(manifest.characterFrames[0].characters.map((item) => item.characterId), ["support"]);
+  assert.deepEqual(
+    manifest.characterFrames[12].characters.map((item) => item.characterId).sort(),
+    ["main", "support"],
+  );
+});
