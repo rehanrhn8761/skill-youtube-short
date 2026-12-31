@@ -92,6 +92,8 @@ test("rejects malformed episode data before producing a manifest", () => {
 
 test("compiles character cues into deterministic per-frame states", () => {
   const episode = JSON.parse(JSON.stringify(fixture));
+  episode.durationMs = 1500;
+  episode.shots[0].durationMs = 1500;
   episode.characterCues = [
     {
       atMs: 0,
@@ -112,14 +114,17 @@ test("compiles character cues into deterministic per-frame states", () => {
   ];
 
   const manifest = compileEpisodeRenderManifest(episode);
+  assert.equal(manifest.frameCount, 36);
   assert.equal(manifest.characterFrames.length, manifest.frameCount);
   assert.deepEqual(manifest.characterFrames[0].characters[0].position, [0, 0, 0]);
   assert.equal(manifest.characterFrames[0].characters[0].expression, "curious");
   assert.deepEqual(manifest.characterFrames[12].characters[0].position, [1, 0, 0]);
   assert.equal(manifest.characterFrames[12].characters[0].yawDeg, 45);
   assert.equal(manifest.characterFrames[12].characters[0].scale, 1.25);
-  assert.equal(manifest.characterFrames[23].characters[0].expression, "surprised");
+  assert.equal(manifest.characterFrames[23].characters[0].expression, "curious");
   assert.deepEqual(manifest.characterFrames[23].characters[0].position, [23 / 12, 0, 0]);
+  assert.equal(manifest.characterFrames[24].characters[0].expression, "surprised");
+  assert.deepEqual(manifest.characterFrames[24].characters[0].position, [2, 0, 0]);
 });
 
 test("character cues remain absent before the first cue and are isolated by identity", () => {
