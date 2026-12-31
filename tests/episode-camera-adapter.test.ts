@@ -30,7 +30,7 @@ function makeEpisode(options: {
   const shotDurationMs = options.shotDurationMs ?? durationMs;
 
   return {
-    schemaVersion: "1.0.0",
+    schemaVersion: "2.0.0",
     episodeId: "camera-adapter-test",
     seed: "camera-seed",
     fps: options.fps ?? 30,
@@ -38,11 +38,20 @@ function makeEpisode(options: {
     height: 1920,
     durationMs,
     wordsFile: "words.json",
+    story: {
+      title: "Camera test",
+      premise: "Camera contract fixture.",
+      narrationText: "Camera test narration.",
+      language: "id-ID",
+    },
     shots: [{
       id: "shot-01",
       startMs,
       durationMs: shotDurationMs,
       transition: { kind: "cut", durationMs: 0 },
+      action: "Camera test action.",
+      environmentObjectIds: [],
+      characterIds: [],
       camera: options.camera ?? [
         keyframe(0, 0, 60, 0),
         keyframe(1000, 10, 30, 10),
@@ -119,6 +128,9 @@ test("uses exact millisecond shot boundaries without frame rounding", () => {
     startMs: 100,
     durationMs: 900,
     transition: { kind: "cut", durationMs: 0 },
+    action: "Second camera test action.",
+    environmentObjectIds: [],
+    characterIds: [],
     camera: [keyframe(0, 20)],
   });
 

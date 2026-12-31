@@ -13,6 +13,7 @@
     "height",
     "durationMs",
     "wordsFile",
+    "story",
     "shots",
     "characterCues",
     "audioCues",
@@ -21,7 +22,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": "1.0.0"
+      "const": "2.0.0"
     },
     "episodeId": {
       "type": "string",
@@ -97,6 +98,9 @@
           ]
         }
       }
+    },
+    "story": {
+      "$ref": "#/$defs/story"
     }
   },
   "$defs": {
@@ -155,6 +159,9 @@
         "startMs",
         "durationMs",
         "transition",
+        "action",
+        "environmentObjectIds",
+        "characterIds",
         "camera"
       ],
       "properties": {
@@ -221,6 +228,26 @@
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/cameraKeyframe"
+          }
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environmentObjectIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "characterIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -396,7 +423,35 @@
           ]
         }
       }
+    },
+    "story": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "premise",
+        "narrationText",
+        "language"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "premise": {
+          "type": "string",
+          "minLength": 1
+        },
+        "narrationText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   },
-  "$comment": "This schema validates episode structure. Cross-record timeline coverage and ordering invariants are enforced by src/episode/validate.ts."
+  "$comment": "This schema validates episode structure. Cross-record timeline coverage, ordering, and shot reference integrity are enforced by src/episode/validate.ts."
 }

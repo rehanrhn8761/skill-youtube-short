@@ -51,13 +51,13 @@ function validateEpisode(input: unknown): EpisodeValidation {
 
   const requiredRootKeys = [
     "schemaVersion", "episodeId", "seed", "fps", "width", "height",
-    "durationMs", "wordsFile", "shots", "environmentObjects",
+    "durationMs", "wordsFile", "story", "shots", "environmentObjects",
     "characterCues", "audioCues", "captionCues",
   ];
   const allowedRootKeys = [...requiredRootKeys, "world"];
   if (!hasOnlyKeys(input, allowedRootKeys)) add(issues, "$", "contains unsupported properties");
   if (!hasKeys(input, requiredRootKeys)) add(issues, "$", "is missing required properties");
-  if (input.schemaVersion !== "1.0.0") add(issues, "$.schemaVersion", "must be 1.0.0");
+  if (input.schemaVersion !== "2.0.0") add(issues, "$.schemaVersion", "must be 2.0.0");
   if (!isString(input.episodeId)) add(issues, "$.episodeId", "must be a non-empty string");
   if (!isString(input.seed)) add(issues, "$.seed", "must be a non-empty string");
   if (!isInteger(input.fps) || ![24, 30, 60].includes(input.fps)) {
@@ -70,6 +70,18 @@ function validateEpisode(input: unknown): EpisodeValidation {
     add(issues, "$.durationMs", "must be a positive integer");
   }
   if (input.wordsFile !== "words.json") add(issues, "$.wordsFile", "must reference words.json");
+
+  if (!isObject(input.story)) {
+    add(issues, "$.story", "must be an object");
+  } else {
+    const storyKeys = ["title", "premise", "narrationText", "language"];
+    if (!hasKeys(input.story, storyKeys) || !hasOnlyKeys(input.story, storyKeys)) {
+      add(issues, "$.story", "has missing or unsupported properties");
+    }
+    for (const key of storyKeys) {
+      if (!isString(input.story[key])) add(issues, "$.story." + key, "must be a non-empty string");
+    }
+  }
 
   if (input.world !== undefined) {
     if (!isObject(input.world)) {
@@ -93,12 +105,43 @@ function validateEpisode(input: unknown): EpisodeValidation {
   const shots = Array.isArray(input.shots) ? input.shots : [];
   if (shots.length === 0) add(issues, "$.shots", "must contain at least one shot");
   const shotIds = new Set<string>();
+  const shotEnvironmentReferences: Array<{ path: string; ids: string[] }> = [];
+  const shotCharacterReferences: Array<{ path: string; ids: string[] }> = [];
   let previousShotEnd = 0;
   shots.forEach((raw, index) => {
     const path = "$.shots[" + index + "]";
     if (!isObject(raw)) { add(issues, path, "must be an object"); return; }
-    const keys = ["id", "startMs", "durationMs", "transition", "camera"];
+    const keys = [
+      "id", "startMs", "durationMs", "transition", "camera",
+      "action", "environmentObjectIds", "characterIds",
+    ];
     if (!hasKeys(raw, keys) || !hasOnlyKeys(raw, keys)) add(issues, path, "has missing or unsupported properties");
+    if (!isString(raw.action)) add(issues, path + ".action", "must be a non-empty string");
+    for (const [field, target] of [
+      ["environmentObjectIds", shotEnvironmentReferences],
+      ["characterIds", shotCharacterReferences],
+    ] as const) {
+      const references = raw[field];
+      if (!Array.isArray(references)) {
+        add(issues, path + "." + field, "must be an array");
+        continue;
+      }
+      const seen = new Set<string>();
+      const ids: string[] = [];
+      references.forEach((reference, referenceIndex) => {
+        if (!isString(reference)) {
+          add(issues, path + "." + field + "[" + referenceIndex + "]", "must be a non-empty string");
+          return;
+        }
+        if (seen.has(reference)) {
+          add(issues, path + "." + field + "[" + referenceIndex + "]", "must be unique");
+        } else {
+          seen.add(reference);
+        }
+        ids.push(reference);
+      });
+      target.push({ path: path + "." + field, ids });
+    }
     if (!isString(raw.id)) add(issues, path + ".id", "must be a non-empty string");
     else if (shotIds.has(raw.id)) add(issues, path + ".id", "must be unique");
     else shotIds.add(raw.id);
@@ -187,6 +230,7 @@ function validateEpisode(input: unknown): EpisodeValidation {
   });
 
   const characterCues = Array.isArray(input.characterCues) ? input.characterCues : [];
+  const characterIds = new Set<string>();
   const lastCharacterCueTime = new Map<string, number>();
   characterCues.forEach((raw, index) => {
     const path = "$.characterCues[" + index + "]";
@@ -197,6 +241,7 @@ function validateEpisode(input: unknown): EpisodeValidation {
     for (const key of ["characterId", "pose", "expression"]) {
       if (!isString(raw[key])) add(issues, path + "." + key, "must be a non-empty string");
     }
+    if (isString(raw.characterId)) characterIds.add(raw.characterId);
     if (isString(raw.characterId) && isInteger(raw.atMs) && raw.atMs >= 0) {
       const previous = lastCharacterCueTime.get(raw.characterId);
       if (previous !== undefined && raw.atMs <= previous) {
@@ -208,6 +253,17 @@ function validateEpisode(input: unknown): EpisodeValidation {
     if (raw.yawDeg !== undefined && !isFiniteNumber(raw.yawDeg)) add(issues, path + ".yawDeg", "must be finite");
     if (raw.scale !== undefined && (!isFiniteNumber(raw.scale) || raw.scale <= 0)) add(issues, path + ".scale", "must be positive");
   });
+
+  for (const reference of shotEnvironmentReferences) {
+    for (const id of reference.ids) {
+      if (!envIds.has(id)) add(issues, reference.path, "references unknown environment object: " + id);
+    }
+  }
+  for (const reference of shotCharacterReferences) {
+    for (const id of reference.ids) {
+      if (!characterIds.has(id)) add(issues, reference.path, "references unknown character: " + id);
+    }
+  }
 
   const audioCues = Array.isArray(input.audioCues) ? input.audioCues : [];
   audioCues.forEach((raw, index) => {

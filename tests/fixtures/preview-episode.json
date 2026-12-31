@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
   "episodeId": "episode-preview-fixture",
   "seed": "preview-seed",
   "fps": 24,
@@ -47,7 +47,13 @@
           "fovDeg": 45,
           "rollDeg": 0
         }
-      ]
+      ],
+      "action": "The camera reveals a crate in the environment.",
+      "environmentObjectIds": [
+        "ground",
+        "story-prop"
+      ],
+      "characterIds": []
     }
   ],
   "characterCues": [],
@@ -87,5 +93,11 @@
   ],
   "world": {
     "timeOfDay": "golden-hour"
+  },
+  "story": {
+    "title": "Preview contract fixture",
+    "premise": "A small prop anchors a camera test.",
+    "narrationText": "This preview fixture validates the visual render path.",
+    "language": "en"
   }
 }

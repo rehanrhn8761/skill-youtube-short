@@ -17,7 +17,7 @@ const scriptPath = fileURLToPath(
 
 function validEpisode() {
   return {
-    schemaVersion: "1.0.0",
+    schemaVersion: "2.0.0",
     episodeId: "camera-cli-test",
     seed: "seed",
     fps: 30,
@@ -25,11 +25,20 @@ function validEpisode() {
     height: 1920,
     durationMs: 1000,
     wordsFile: "words.json",
+    story: {
+      title: "Camera CLI test",
+      premise: "Camera CLI contract fixture.",
+      narrationText: "Camera CLI narration.",
+      language: "id-ID",
+    },
     shots: [{
       id: "shot-01",
       startMs: 0,
       durationMs: 1000,
       transition: { kind: "cut", durationMs: 0 },
+      action: "Camera CLI test action.",
+      environmentObjectIds: [],
+      characterIds: [],
       camera: [
         {
           offsetMs: 0,

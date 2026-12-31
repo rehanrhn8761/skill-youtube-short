@@ -21,7 +21,7 @@ test("episode contract is a strict JSON Schema 2020-12 object", () => {
 });
 
 test("schema delegates cross-record timeline invariants to the semantic validator", () => {
-  assert.match(schema.$comment, /Cross-record timeline coverage and ordering/);
+  assert.match(schema.$comment, /Cross-record timeline coverage, ordering, and shot reference integrity/);
   assert.match(schema.$comment, /src\/episode\/validate\.ts/);
 });
 
@@ -30,6 +30,16 @@ test("episode contract keeps mobile output and words.json canonical", () => {
   assert.equal(schema.properties.height.const, 1920);
   assert.equal(schema.properties.wordsFile.const, "words.json");
   assert.deepEqual(schema.properties.fps.enum, [24, 30, 60]);
+});
+
+test("episode contract includes story metadata and per-shot production context", () => {
+  assert.ok(schema.required.includes("story"));
+  assert.deepEqual(schema.$defs.story.required, ["title", "premise", "narrationText", "language"]);
+  for (const key of ["action", "environmentObjectIds", "characterIds"]) {
+    assert.ok(schema.$defs.shot.required?.includes(key), key + " must be required");
+  }
+  assert.equal(schema.$defs.shot.properties?.environmentObjectIds !== undefined, true);
+  assert.equal(schema.$defs.shot.properties?.characterIds !== undefined, true);
 });
 
 test("episode contract covers shots, camera, character, audio, and captions", () => {

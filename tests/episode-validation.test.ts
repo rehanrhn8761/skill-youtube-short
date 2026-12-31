@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { validateEpisode } from "../src/episode/validate.ts";
 
 const validEpisode = () => ({
-  schemaVersion: "1.0.0",
+  schemaVersion: "2.0.0",
   episodeId: "episode-test",
   seed: "fixture-01",
   fps: 30,
@@ -11,11 +11,20 @@ const validEpisode = () => ({
   height: 1920,
   durationMs: 4000,
   wordsFile: "words.json",
+  story: {
+    title: "Cerita Uji",
+    premise: "Sebuah objek sederhana memicu pertanyaan.",
+    narrationText: "Ini adalah narasi uji.",
+    language: "id-ID",
+  },
   shots: [{
     id: "shot-01",
     startMs: 0,
     durationMs: 4000,
     transition: { kind: "cut", durationMs: 0 },
+    action: "Karakter memperhatikan objek di depannya.",
+    environmentObjectIds: ["ground-01"],
+    characterIds: ["main"],
     camera: [{
       offsetMs: 0,
       position: [0, -6, 3],
@@ -59,6 +68,25 @@ test("accepts a complete episode with millisecond timeline data", () => {
   const result = validateEpisode(validEpisode());
   assert.equal(result.valid, true, JSON.stringify(result.issues));
   assert.deepEqual(result.issues, []);
+});
+
+test("requires non-empty story metadata and narration text", () => {
+  const episode = validEpisode();
+  episode.story.narrationText = "   ";
+  const issues = validateEpisode(episode).issues;
+  assert.ok(issues.some((issue) => issue.path === "$.story.narrationText"));
+});
+
+test("requires shot action and valid unique environment and character references", () => {
+  const episode = validEpisode();
+  episode.shots[0].action = "";
+  episode.shots[0].environmentObjectIds = ["missing", "missing"];
+  episode.shots[0].characterIds = ["unknown"];
+  const issues = validateEpisode(episode).issues;
+  assert.ok(issues.some((issue) => issue.path === "$.shots[0].action"));
+  assert.ok(issues.some((issue) => issue.message === "must be unique"));
+  assert.ok(issues.some((issue) => issue.message === "references unknown environment object: missing"));
+  assert.ok(issues.some((issue) => issue.message === "references unknown character: unknown"));
 });
 
 test("rejects environment kinds without renderer geometry", () => {
