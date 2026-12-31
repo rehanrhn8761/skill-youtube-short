@@ -65,9 +65,9 @@
       "pose": "stand",
       "expression": "curious",
       "position": [
+        -1.4,
         0,
-        0,
-        0
+        1
       ]
     },
     {
@@ -76,9 +76,9 @@
       "pose": "react",
       "expression": "surprised",
       "position": [
+        -1.4,
         0,
-        0,
-        0
+        1
       ]
     }
   ],
