@@ -432,10 +432,23 @@ def set_camera_pose(camera, sample):
     if direction.length < 1e-8:
         raise ValueError("camera position and lookAt cannot be identical")
     camera.location = position
+    forward = direction.normalized()
+    world_up = Vector((0.0, 1.0, 0.0))
+    projected_up = world_up - forward * world_up.dot(forward)
+    if projected_up.length < 1e-8:
+        world_up = Vector((0.0, 0.0, 1.0))
+        projected_up = world_up - forward * world_up.dot(forward)
+    projected_up.normalize()
     track = direction.to_track_quat("-Z", "Y")
+    current_up = track @ Vector((0.0, 1.0, 0.0))
+    alignment_angle = math.atan2(
+        forward.dot(current_up.cross(projected_up)),
+        current_up.dot(projected_up),
+    )
+    alignment = Quaternion(forward, alignment_angle)
     roll = Quaternion((0.0, 0.0, -1.0), math.radians(sample.get("rollDeg", 0.0)))
     camera.rotation_mode = "QUATERNION"
-    camera.rotation_quaternion = track @ roll
+    camera.rotation_quaternion = alignment @ track @ roll
     vertical_fov = math.radians(sample["fovDeg"])
     camera.data.sensor_fit = "VERTICAL"
     camera.data.sensor_height = 24.0
