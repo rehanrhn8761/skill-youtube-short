@@ -31,6 +31,8 @@ test("Skill is a short operating procedure with real executable commands", () =>
   assert.match(packageJson.scripts["episode:preview"], /render_episode_preview\.ts/);
   assert.match(skill, /material families, seeded color variation, day\/golden-hour world settings/i);
   assert.match(skill, /does not yet render characters, narration, music, sound effects, or captions/);
+  assert.match(skill, /In the source repository, read `AGENTS\.md`/);
+  assert.match(skill, /portable package/);
 });
 
 test("production requirements retain adaptive story and reference rules", () => {

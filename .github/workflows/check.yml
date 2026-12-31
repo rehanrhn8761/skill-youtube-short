@@ -67,14 +67,15 @@ jobs:
           test -s dist/animation-production/src/episode/render-manifest.ts
           test -s dist/animation-production/src/environment/build.ts
           test -s dist/animation-production/src/environment/paint.ts
-          cd dist
-          zip -r animation-production-skill.zip animation-production
-          unzip -l animation-production-skill.zip
+          (
+            cd dist/animation-production
+            npm run episode:camera -- ../../tests/fixtures/preview-episode.json 0,12,23
+          )
       - name: Upload skill package
         uses: actions/upload-artifact@v4
         with:
           name: animation-production-skill
-          path: dist/animation-production-skill.zip
+          path: dist/animation-production/
           if-no-files-found: error
           retention-days: 14
 

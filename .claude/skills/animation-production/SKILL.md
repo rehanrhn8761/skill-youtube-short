@@ -8,7 +8,7 @@ compatibility: Requires Node.js 22 and shell access. Blender and FFmpeg are requ
 
 ## Use this Skill
 
-Use it for episode creation and changes to the animation pipeline. Read `AGENTS.md` for repository rules. Read [production requirements](references/production-requirements.md) when making story, visual, camera, character, audio, or delivery decisions.
+Use it for episode creation and changes to the animation pipeline. In the source repository, read `AGENTS.md` for repository rules. In the portable package, follow this Skill and its bundled references; `AGENTS.md` is repository-level and is not included. Read [production requirements](references/production-requirements.md) when making story, visual, camera, character, audio, or delivery decisions.
 
 ## Run the workflow
 
