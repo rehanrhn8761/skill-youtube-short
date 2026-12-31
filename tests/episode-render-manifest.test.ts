@@ -14,7 +14,7 @@ test("compiles episode geometry, materials, world lighting and camera frames", (
   assert.equal(manifest.frameCount, 24);
   assert.equal(manifest.cameraFrames.length, 24);
   assert.equal(manifest.environmentObjects.length, 2);
-  assert.equal(manifest.environmentObjects[0].geometry, "box");
+  assert.equal(manifest.environmentObjects[0].geometry, "surface");
   assert.equal(manifest.environmentObjects[1].geometry, "crate");
   assert.equal(manifest.environmentObjects[1].material.name, "wood");
   assert.match(manifest.environmentObjects[1].material.baseColor ?? "", /^#[0-9a-f]{6}$/);
