@@ -1,51 +1,67 @@
 ---
 name: animation-production
-description: Produces story-driven 2.5D animated Shorts and operates this repository's production pipeline. Use for episode research, story and shot planning, production data, animation code, rendering, audio, captions, and output QA.
-compatibility: Requires Node.js 22 and shell access. Blender and FFmpeg are required for preview rendering.
+description: Validates episode data and renders deterministic Blender previews for story-driven 2.5D YouTube Shorts. Use when asked to inspect an episode, render a preview, produce a Short, or improve this production pipeline.
+compatibility: Requires Node.js 22; Blender and FFmpeg are required for preview rendering.
 ---
 
 # Animation production
 
-## Use this Skill
+## Critical rules
 
-Use it for episode creation and changes to the animation pipeline. In the source repository, read `AGENTS.md` for repository rules. In the portable package, follow this Skill and its bundled references; `AGENTS.md` is repository-level and is not included. Read [production requirements](references/production-requirements.md) when making story, visual, camera, character, audio, or delivery decisions.
+- Use only stages backed by executable code. A schema, cue, or file alone does not prove a stage works.
+- Current output is a silent environment-and-camera preview. Characters, narration, music, sound effects, captions, and final mastering are not implemented.
+- Never describe a preview as a finished episode or invent missing output.
+- Adapt duration, scenes, shots, characters, props, and effects to the story. The 45–60 second range is a reference, not a limit.
+- Use RicksClips and supplied videos as quality references for storytelling, readable performance, camera, rhythm, and production. Do not copy their characters, scripts, scenes, environments, staging, or distinctive identity.
 
-## Run the workflow
+## Select the task mode
 
-1. Inspect the request, branch, relevant files, tests, scripts, and available tools.
-2. Identify which production stages are implemented. Check each stage's input, output, and dependencies before using it.
-3. Create episode data using `schemas/episode.schema.json`.
-4. Validate every stage handoff. Fix invalid data at its source; never bypass the contract.
-5. Run the available production command. Implement a missing stage as a small tested code change rather than describing it as available.
-6. Verify the actual output and report the evidence and remaining gaps.
+- Episode request: use production mode. Do not edit source code or expand the pipeline.
+- Repository or Skill improvement request: use development mode. Make one bounded change, add a regression test, and verify the exact commit.
+- If production needs an unavailable stage, stop with GAGAL, name the missing stage, and do not substitute a fake result.
 
-## Episode pipeline
+## MODE REPO
 
-`idea → research → story/narration → shot plan → episode JSON → assets and scene → animation/camera → audio/captions → render/mux → QA → MP4`
+1. Read AGENTS.md. Check git status --short and the current branch. Never change main.
+2. Read references/production-requirements.md when making story, visual, camera, character, audio, or delivery decisions.
+3. Inspect camera data and validate the episode:
 
-Adapt duration, scenes, shots, characters, props, effects, and assets to the story. Do not force fixed limits. Treat 45–60 seconds as a planning reference only.
+       npm run episode:camera -- <episode.json> [frame,frame,...]
 
-Research factual claims and retain their sources with the episode. Indonesian is the default narration and subtitle language. Derive `words.json` from actual narration audio; never invent word timing.
+   Success: JSON contains the requested frame samples and no validation error.
+4. Render the supported visual preview:
 
-## Executable commands
+       npm run episode:preview -- <episode.json> <output.mp4> [scale]
 
-- Tests: `npm test`
-- Inspect camera poses: `npm run episode:camera -- episode.json`
-- Render a visual preview: `npm run episode:preview -- episode.json output/preview.mp4`
+   Success: command reports H.264 metadata, expected dimensions and frame rate, and successful full-file decode. The preview has no audio.
+5. For development changes, run npm test. For renderer changes, also run the preview and inspect representative frames. Check CI for the exact commit.
 
-The preview command validates the episode, compiles camera poses and scene settings in TypeScript, then renders the episode's environment objects in Blender and encodes an H.264 MP4 with FFmpeg. Object kinds resolve through the environment geometry catalog. Material families, seeded color variation, day/golden-hour world settings, key-light direction, and grade saturation come from the shared TypeScript environment modules. Preview scale can be reduced with a final argument between 0 and 1.
+## MODE PORTABEL
 
-The current preview renderer supports episode environment objects and camera motion. It does not yet render characters, narration, music, sound effects, or captions. It is not a finished episode pipeline.
+1. Work from the installed Skill package root. Read references/production-requirements.md when creative or technical requirements are needed.
+2. Inspect and validate an episode:
 
-## Production rules
+       npm run episode:camera -- <episode.json> [frame,frame,...]
 
-- The story determines locations, environment, props, events, atmosphere, and shot design.
-- Preserve the recurring illustrated character. Choose 2D cutout, layered 2D rig, or 3D elements according to the shot.
-- Camera paths belong to individual shots. Episode keyframes use milliseconds and are evaluated at integer output-frame timestamps through `src/episode/camera-adapter.ts`.
-- Rendered state must be deterministic from episode data, frame number, and seed.
-- Keep the schema, validator, runtime, tests, packaging, and Skill instructions aligned.
-- Do not require the owner to code, prepare assets, animate, edit timelines, or assemble audio/video.
+3. Render the supported visual preview:
+
+       npm run episode:preview -- <episode.json> <output.mp4> [scale]
+
+   Success: command reports H.264 metadata and successful full-file decode. Blender and FFmpeg must be installed.
+4. Do not run npm test: the portable package does not include the repository test suite.
+
+## Failure handling
+
+- Production mode: report GAGAL, the failing stage, the command output, and the missing dependency or capability. Do not modify pipeline code.
+- Development mode: identify the failing file and test, fix only the related behavior, rerun the failing test and npm test, then rerun the affected production command.
+- Never bypass validation, hide unsupported object types, or accept an uninspected render as visual proof.
 
 ## Completion
 
-A brief, storyboard, JSON file, still, preview, passing test, or metadata probe is not a finished episode. Claim completion only after a playable final MP4 passes metadata and decode checks and its representative frames and audio have been inspected.
+- Report the exact command, output path, validation result, and remaining limitations.
+- Claim final completion only after a playable MP4 passes metadata and full decode checks and representative frames and final audio have been inspected.
+- A preview, test pass, or successful packaging step is not a finished episode.
+
+## Mandatory rules
+
+Never edit the pipeline for an episode request. Never call a preview a finished episode. If a required stage is missing, stop and report GAGAL.

@@ -13,6 +13,27 @@ const packageJson = JSON.parse(read("../package.json")) as {
   scripts: Record<string, string>;
 };
 
+function parseSkillFrontmatter(content: string) {
+  assert.ok(content.startsWith("---\n"), "SKILL.md must start with frontmatter");
+  const match = content.match(/^---\n([\s\S]*?)\n---\n/);
+  assert.ok(match, "SKILL.md frontmatter must be delimited");
+
+  const fields = Object.fromEntries(
+    match[1].split("\n").map((line) => {
+      const separator = line.indexOf(":");
+      assert.ok(separator > 0, "Invalid frontmatter line: " + line);
+      return [
+        line.slice(0, separator).trim(),
+        line.slice(separator + 1).trim(),
+      ];
+    }),
+  );
+
+  return { fields, body: content.slice(match[0].length) };
+}
+
+const { fields, body } = parseSkillFrontmatter(skill);
+
 test("repository contains one discoverable production Skill", () => {
   const directories = readdirSync(
     new URL("../.claude/skills/", import.meta.url),
@@ -20,19 +41,50 @@ test("repository contains one discoverable production Skill", () => {
   ).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 
   assert.deepEqual(directories, ["animation-production"]);
-  assert.match(skill, /^---\nname: animation-production\ndescription: .+\ncompatibility: .+\n---\n/);
+  assert.equal(fields.name, "animation-production");
+  assert.ok(fields.name.length <= 64);
+  assert.match(fields.name, /^[a-z0-9-]+$/);
+  assert.equal(fields.name.startsWith("-") || fields.name.endsWith("-"), false);
+  assert.equal(fields.name.includes("--"), false);
+  assert.equal(fields.name.includes("claude") || fields.name.includes("anthropic"), false);
+  assert.ok(fields.description.length > 0 && fields.description.length <= 1024);
+  assert.match(fields.description, /validates|renders/i);
+  assert.match(fields.description, /use when/i);
+  assert.ok(fields.compatibility.length <= 500);
 });
 
-test("Skill is a short operating procedure with real executable commands", () => {
-  assert.ok(skill.split("\n").length < 90);
-  assert.match(skill, /npm test/);
-  assert.match(skill, /npm run episode:camera/);
-  assert.match(skill, /npm run episode:preview/);
+test("Skill separates production requests from pipeline development", () => {
+  assert.ok(body.split("\n").length < 100);
+  assert.match(body, /## Select the task mode/);
+  assert.match(body, /## MODE REPO/);
+  assert.match(body, /## MODE PORTABEL/);
+  assert.match(body, /Episode request: use production mode\. Do not edit source code/);
+  assert.match(body, /improvement request: use development mode/i);
+  assert.match(body, /stop with GAGAL/);
+  assert.match(body, /Never edit the pipeline for an episode request/);
+});
+
+test("documented repository commands exist in package scripts", () => {
+  assert.match(body, /npm run episode:camera/);
+  assert.match(body, /npm run episode:preview/);
+  assert.match(body, /npm test/);
+  assert.match(packageJson.scripts.test, /node .*test/);
+  assert.match(packageJson.scripts["episode:camera"], /inspect_episode_camera\.ts/);
   assert.match(packageJson.scripts["episode:preview"], /render_episode_preview\.ts/);
-  assert.match(skill, /material families, seeded color variation, day\/golden-hour world settings/i);
-  assert.match(skill, /does not yet render characters, narration, music, sound effects, or captions/);
-  assert.match(skill, /In the source repository, read `AGENTS\.md`/);
-  assert.match(skill, /portable package/);
+});
+
+test("referenced production requirements exist and are read on demand", () => {
+  assert.ok(requirements.length > 0);
+  assert.match(body, /references\/production-requirements\.md/);
+  assert.match(body, /when making story, visual, camera/);
+});
+
+test("Skill states current preview limits and final-output checks", () => {
+  assert.match(body, /silent environment-and-camera preview/);
+  assert.match(body, /Characters, narration, music, sound effects, captions, and final mastering are not implemented/);
+  assert.match(body, /H\.264 metadata/);
+  assert.match(body, /successful full-file decode/);
+  assert.match(body, /final audio have been inspected/);
 });
 
 test("production requirements retain adaptive story and reference rules", () => {
